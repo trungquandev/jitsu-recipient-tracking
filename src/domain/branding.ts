@@ -6,8 +6,11 @@
  * - Text on the brand colour is black or white, whichever has the higher WCAG contrast. For
  *   mid-tones where neither reaches 4.5:1, the fill itself is nudged darker/lighter.
  * - When the brand colour is used *as* text or a thin accent on the page (links, the
- *   progress bar), it is darkened (light theme) or lightened (dark theme) until it reaches
- *   4.5:1 against that theme's surface, so a pale yellow or a navy brand stays readable in both.
+ *   progress bar), it is darkened until it reaches 4.5:1 against the light theme's page, so a
+ *   pale yellow brand stays readable.
+ * - The dark theme uses a bright tone of the same hue for accents and primary buttons (like the
+ *   400 shades of common palettes): lightened in HSL so the hue and saturation survive, up to
+ *   8:1 against the dark surface. Mixing with white instead turns every brand into a dull pastel.
  */
 import type { Branding } from './tracking';
 
@@ -18,7 +21,7 @@ export interface Theme {
   onBrand: string;
   /** Brand colour adjusted to be readable as text on the light surface. */
   brandInk: string;
-  /** Same, for the dark theme's surface. */
+  /** Bright tone of the brand for the dark theme: text, accents and primary buttons. */
   brandInkDark: string;
   /** Subtle brand tint for selected/hover backgrounds, light theme. */
   brandTint: string;
@@ -50,6 +53,10 @@ const DARK_TEXT = '#111827';
 const LIGHT_TEXT = '#FFFFFF';
 /** WCAG AA for normal text. */
 export const MIN_TEXT_CONTRAST = 4.5;
+/** Dark theme accents aim higher than AA so they read as bright, not merely legible. */
+export const DARK_ACCENT_CONTRAST = 8;
+/** Caps saturation of the dark accent: a fully saturated light tone glares on a dark page. */
+const MAX_DARK_ACCENT_SATURATION = 0.65;
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -116,6 +123,68 @@ export function ensureContrast(color: string, background: string, minRatio: numb
   return toHex(towards);
 }
 
+interface Hsl {
+  /** 0–360 */
+  h: number;
+  /** 0–1 */
+  s: number;
+  /** 0–1 */
+  l: number;
+}
+
+function toHsl({ r, g, b }: Rgb): Hsl {
+  const [red, green, blue] = [r / 255, g / 255, b / 255];
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const sector =
+    max === red
+      ? ((green - blue) / d + 6) % 6
+      : max === green
+        ? (blue - red) / d + 2
+        : (red - green) / d + 4;
+  return { h: sector * 60, s, l };
+}
+
+function fromHsl({ h, s, l }: Hsl): Rgb {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] =
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
+  return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+}
+
+/**
+ * The brand's bright tone for the dark theme: same hue, saturation capped, lightness raised
+ * until it reaches DARK_ACCENT_CONTRAST against the dark theme's lightest background. A brand
+ * that is already that bright (e.g. pale yellow) is kept as it is.
+ */
+export function darkAccent(brand: string): string {
+  const base = parseHexColor(brand)!;
+  if (contrastRatio(brand, DARK_INK_BACKGROUND) >= DARK_ACCENT_CONTRAST) return toHex(base);
+  const { h, s, l } = toHsl(base);
+  const saturation = Math.min(s, MAX_DARK_ACCENT_SATURATION);
+  for (let lightness = l; lightness < 1; lightness += 0.01) {
+    const candidate = toHex(fromHsl({ h, s: saturation, l: lightness }));
+    if (contrastRatio(candidate, DARK_INK_BACKGROUND) >= DARK_ACCENT_CONTRAST) return candidate;
+  }
+  return toHex({ r: 255, g: 255, b: 255 });
+}
+
 /** --text-muted of each theme (styles/global.css): the faintest text that sits on a tint. */
 const LIGHT_MUTED_TEXT = '#4B5563';
 const DARK_MUTED_TEXT = '#9CA3AF';
@@ -151,13 +220,15 @@ export function themeFromBranding(branding: Branding | null, senderName?: string
   const onBrand = readableTextOn(requested);
   // Mid-tones (e.g. #777) reach 4.5:1 with neither black nor white text; nudge the fill.
   const brand = ensureContrast(requested, onBrand, MIN_TEXT_CONTRAST);
+  const accent = darkAccent(brand);
   return {
     brand,
     onBrand,
     brandInk: ensureContrast(brand, LIGHT_INK_BACKGROUND, MIN_TEXT_CONTRAST),
-    brandInkDark: ensureContrast(brand, DARK_INK_BACKGROUND, MIN_TEXT_CONTRAST),
+    brandInkDark: accent,
     brandTint: readableTint(brand, SURFACE, 0.9, LIGHT_MUTED_TEXT),
-    brandTintDark: readableTint(brand, DARK_SURFACE, 0.8, DARK_MUTED_TEXT),
+    // Tinted from the bright tone, so the selected state keeps the brand's colour in the dark.
+    brandTintDark: readableTint(accent, DARK_SURFACE, 0.8, DARK_MUTED_TEXT),
     logoUrl: branding ? sanitizeLogoUrl(branding.logoUrl) : null,
     senderName: branding ? (senderName ?? null) : null,
     isCustom: branding !== null,

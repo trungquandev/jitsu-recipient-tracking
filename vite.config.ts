@@ -54,6 +54,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}'],
           setupFiles: ['./src/test/setup.ts'],
+          // CSS is stubbed out by default; global.css is read (?raw) to check its token defaults.
+          css: { include: [/styles\/global\.css/] },
         },
       },
       {

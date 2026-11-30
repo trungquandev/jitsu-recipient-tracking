@@ -383,8 +383,12 @@ script sets `<html data-theme>` before the first paint, so dark-mode users never
 flash; the rule itself lives in `src/theme/theme.ts` as small, tested functions.
 
 Both themes are token sets in `styles/global.css`. Client branding gets a light and a dark
-variant of its "ink" (the brand colour used as text), each checked to 4.5:1 against the least
-favourable background of its theme; map tiles are darkened with a CSS filter. The widget stays
+variant of its "ink" (the brand colour used as text and accents). The light one is darkened to
+4.5:1 against the least favourable background. The dark one is a bright tone of the same hue,
+lightened in HSL to 8:1 against the dark surface; it also fills primary buttons, with dark text.
+Mixing with white instead (the first version) kept the contrast but turned every brand into a
+dull pastel. The large status band keeps the brand's own colour in both themes. Map tiles are
+darkened with a CSS filter. The widget stays
 light unless the host asks for `data-theme="dark"` or `"auto"`: it lives in someone else's page
 and should not guess.
 

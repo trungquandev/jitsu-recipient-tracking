@@ -75,8 +75,10 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
+/* Brand tint, not --page: in the dark theme --page is darker than the list and the highlighted
+   row looked like a hole. Muted text keeps 4.5:1 on the tint (branding.ts). */
 .optionActive {
-  background: var(--page);
+  background: var(--brand-tint);
   box-shadow: inset 3px 0 0 var(--brand-ink);
 }
 .optionTop {

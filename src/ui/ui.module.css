@@ -114,8 +114,9 @@
   }
 }
 
-/* Dark theme: a dark brand fill (e.g. navy) would melt into the dark page; a hairline keeps the
-   button's shape visible whatever the brand colour. */
+/* Dark theme: a dark brand fill (deep green, navy) melts into the dark page. Primary buttons use
+   the brand's bright tone instead, with the page colour as text (8:1 or more, see branding.ts). */
 :global(:root[data-theme='dark']) .primary {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  background: var(--brand-ink);
+  color: var(--page);
 }

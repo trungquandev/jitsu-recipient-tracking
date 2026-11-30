@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import globalCss from '../styles/global.css?raw';
 import {
   contrastRatio,
+  DARK_ACCENT_CONTRAST,
   DARK_INK_BACKGROUND,
+  darkAccent,
   LIGHT_INK_BACKGROUND,
   DEFAULT_THEME,
   JITSU_BRAND_COLOR,
   MIN_TEXT_CONTRAST,
   parseHexColor,
   themeFromBranding,
+  themeToCssVars,
 } from './branding';
 
 const brand = (primaryColor: string, logoUrl = 'https://cdn.example/logo.svg') => ({
@@ -68,6 +72,36 @@ describe('themeFromBranding', () => {
       expect(contrastRatio(theme.brandInkDark, background)).toBeGreaterThanOrEqual(
         MIN_TEXT_CONTRAST,
       );
+    }
+  });
+
+  it.each(['#0B5D3B', '#0B1F3A', '#E4572E', '#777777', '#000000'])(
+    'gives %s a bright dark-theme tone that dark text can sit on (primary buttons)',
+    (color) => {
+      const theme = themeFromBranding(brand(color));
+      expect(contrastRatio(theme.brandInkDark, DARK_INK_BACKGROUND)).toBeGreaterThanOrEqual(
+        DARK_ACCENT_CONTRAST,
+      );
+      // .primary in the dark theme: --page text on the bright tone.
+      expect(contrastRatio(theme.brandInkDark, '#0B0F15')).toBeGreaterThanOrEqual(
+        MIN_TEXT_CONTRAST,
+      );
+    },
+  );
+
+  it('keeps the hue when brightening for the dark theme (no washed-out grey-green)', () => {
+    const accent = parseHexColor(darkAccent(JITSU_BRAND_COLOR))!;
+    // Still clearly green: the green channel leads by a wide margin.
+    expect(accent.g - Math.max(accent.r, accent.b)).toBeGreaterThan(50);
+    // Already-bright brands are left alone.
+    expect(darkAccent('#FFE14D')).toBe('#FFE14D');
+  });
+
+  it('matches the Jitsu defaults declared in global.css (used outside a BrandScope)', () => {
+    const rootBlock = /:root\s*\{([\s\S]*?)\n\}/.exec(globalCss)![1]!;
+    for (const [name, value] of Object.entries(themeToCssVars(DEFAULT_THEME))) {
+      const declared = new RegExp(`\\s${name}:\\s*([^;]+);`).exec(rootBlock)?.[1];
+      expect(declared?.toUpperCase(), name).toBe(value.toUpperCase());
     }
   });
 
