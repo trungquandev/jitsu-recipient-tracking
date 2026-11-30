@@ -39,12 +39,21 @@ export function useLiveTracking(code: string, status: TrackingStatus | undefined
 
   useEffect(() => {
     if (!live) return;
+    // A new delivery run (e.g. after a failed attempt and a reschedule) starts with no driver
+    // position: never show yesterday's driver.
+    positionStore.set(null);
     const options = trackingQuery(api, code);
     const current = () => queryClient.getQueryData<Tracking>(options.queryKey);
 
     const sync = new TrackingStreamSync({
       open: (handlers) => api.openStream(code, handlers),
-      fetchSnapshot: () => queryClient.fetchQuery({ ...options, staleTime: 0 }),
+      fetchSnapshot: async () => {
+        // The snapshot must be requested *after* the stream opened. Joining a refetch that was
+        // already in flight (window focus, poll) could miss events from before the open, so
+        // cancel it and send a fresh one. No query-level retries: the sync owns retrying.
+        await queryClient.cancelQueries({ queryKey: options.queryKey });
+        return queryClient.fetchQuery({ ...options, staleTime: 0, retry: false });
+      },
       applyStatusUpdate: (update) => {
         const before = current()?.status;
         queryClient.setQueryData<Tracking>(options.queryKey, (old) =>
@@ -74,6 +83,7 @@ export function useLiveTracking(code: string, status: TrackingStatus | undefined
       window.removeEventListener('online', followEnvironment);
       window.removeEventListener('offline', followEnvironment);
       sync.stop();
+      positionStore.set(null);
     };
   }, [api, code, live, positionStore, queryClient]);
 
