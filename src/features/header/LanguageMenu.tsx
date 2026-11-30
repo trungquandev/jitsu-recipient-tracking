@@ -90,6 +90,11 @@ export function LanguageMenu() {
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}
         aria-label={`${t('lang.label')}: ${current.name}`}
+        // WebKit does not focus buttons on click: without this, the list would blur-close on
+        // mousedown and the click would reopen it.
+        onMouseDown={(event) => {
+          if (open) event.preventDefault();
+        }}
         onClick={() => (open ? close(true) : openMenu())}
         onKeyDown={onButtonKeyDown}
       >
