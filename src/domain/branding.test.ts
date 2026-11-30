@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   contrastRatio,
+  DARK_SURFACE,
   DEFAULT_THEME,
   JITSU_BRAND_COLOR,
   MIN_TEXT_CONTRAST,
@@ -57,6 +58,9 @@ describe('themeFromBranding', () => {
     const theme = themeFromBranding(brand(color));
     expect(contrastRatio(theme.brand, theme.onBrand)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     expect(contrastRatio(theme.brandInk, '#FFFFFF')).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(theme.brandInkDark, DARK_SURFACE)).toBeGreaterThanOrEqual(
+      MIN_TEXT_CONTRAST,
+    );
   });
 
   it('picks dark text on light colours and light text on dark ones', () => {

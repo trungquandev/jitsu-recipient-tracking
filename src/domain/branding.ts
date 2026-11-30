@@ -5,9 +5,9 @@
  *   declarations) falls back to Jitsu's colour, so branding can never inject CSS.
  * - Text on the brand colour is black or white, whichever has the higher WCAG contrast. For
  *   mid-tones where neither reaches 4.5:1, the fill itself is nudged darker/lighter.
- * - When the brand colour is used *as* text or a thin accent on the white page (links, the
- *   progress bar), it is darkened or lightened until it reaches 4.5:1, so a client sending a
- *   pale yellow still gets readable links.
+ * - When the brand colour is used *as* text or a thin accent on the page (links, the
+ *   progress bar), it is darkened (light theme) or lightened (dark theme) until it reaches
+ *   4.5:1 against that theme's surface, so a pale yellow or a navy brand stays readable in both.
  */
 import type { Branding } from './tracking';
 
@@ -16,10 +16,14 @@ export interface Theme {
   brand: string;
   /** Text/icon colour on top of `brand`. */
   onBrand: string;
-  /** Brand colour adjusted to be readable as text on the white surface. */
+  /** Brand colour adjusted to be readable as text on the light surface. */
   brandInk: string;
-  /** Very light tint of the brand for subtle backgrounds. */
+  /** Same, for the dark theme's surface. */
+  brandInkDark: string;
+  /** Subtle brand tint for selected/hover backgrounds, light theme. */
   brandTint: string;
+  /** Same, dark theme. */
+  brandTintDark: string;
   logoUrl: string | null;
   senderName: string | null;
   isCustom: boolean;
@@ -33,6 +37,8 @@ interface Rgb {
 
 export const JITSU_BRAND_COLOR = '#0B5D3B';
 const SURFACE = '#FFFFFF';
+/** Must match --surface in the dark theme (styles/global.css). */
+export const DARK_SURFACE = '#151B24';
 const DARK_TEXT = '#111827';
 const LIGHT_TEXT = '#FFFFFF';
 /** WCAG AA for normal text. */
@@ -123,7 +129,9 @@ export function themeFromBranding(branding: Branding | null, senderName?: string
     brand,
     onBrand,
     brandInk: ensureContrast(brand, SURFACE, MIN_TEXT_CONTRAST),
+    brandInkDark: ensureContrast(brand, DARK_SURFACE, MIN_TEXT_CONTRAST),
     brandTint: toHex(mix(parseHexColor(brand)!, parseHexColor(SURFACE)!, 0.9)),
+    brandTintDark: toHex(mix(parseHexColor(brand)!, parseHexColor(DARK_SURFACE)!, 0.8)),
     logoUrl: branding ? sanitizeLogoUrl(branding.logoUrl) : null,
     senderName: branding ? (senderName ?? null) : null,
     isCustom: branding !== null,
@@ -132,12 +140,17 @@ export function themeFromBranding(branding: Branding | null, senderName?: string
 
 export const DEFAULT_THEME: Theme = themeFromBranding(null);
 
-/** CSS custom properties for a theme, applied on a wrapping element (never on :root). */
+/**
+ * CSS custom properties for a theme, applied on a wrapping element (never on :root). Both the
+ * light and dark variants are set; the `.brand-scope` rule picks the one for the active theme.
+ */
 export function themeToCssVars(theme: Theme): Record<string, string> {
   return {
     '--brand': theme.brand,
     '--on-brand': theme.onBrand,
-    '--brand-ink': theme.brandInk,
-    '--brand-tint': theme.brandTint,
+    '--brand-ink-light': theme.brandInk,
+    '--brand-ink-dark': theme.brandInkDark,
+    '--brand-tint-light': theme.brandTint,
+    '--brand-tint-dark': theme.brandTintDark,
   };
 }

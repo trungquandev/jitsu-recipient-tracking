@@ -1,7 +1,7 @@
 /*!
  * Jitsu tracking widget loader.
  *
- *   <div data-jitsu-tracking="JT-1004" data-lang="en"></div>
+ *   <div data-jitsu-tracking="JT-1004" data-lang="en" data-theme="auto"></div>
  *   <script async src="https://track.jitsu.example/widget.js"></script>
  *
  * Each element becomes an <iframe> that renders the widget from Jitsu's origin. The iframe is
@@ -37,8 +37,10 @@
       return;
     }
     var lang = element.getAttribute('data-lang');
+    var theme = element.getAttribute('data-theme'); // light (default) | dark | auto
     var src = ORIGIN + '/embed.html?code=' + encodeURIComponent(code);
     if (lang) src += '&lang=' + encodeURIComponent(lang);
+    if (theme) src += '&theme=' + encodeURIComponent(theme);
 
     var iframe = document.createElement('iframe');
     iframe.src = src;
@@ -55,7 +57,6 @@
       margin: '0',
       padding: '0',
       background: 'transparent',
-      'color-scheme': 'light',
       'box-shadow': 'none',
       transform: 'none',
       filter: 'none',

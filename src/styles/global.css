@@ -1,5 +1,7 @@
 /* Design tokens. Brand variables are overridden per tracking by <BrandScope>, never on :root,
-   so a client's branding cannot leak to the next tracking. */
+   so a client's branding cannot leak to the next tracking.
+   Theme: <html data-theme="light|dark"> is set before first paint (inline script in
+   index.html) from the saved choice or the system setting. */
 :root {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --text: #111827;
@@ -7,29 +9,51 @@
   --border: #e5e7eb;
   --border-strong: #d1d5db;
   --surface: #ffffff;
+  --surface-raised: #ffffff;
   --page: #f3f4f6;
   --focus: #2563eb;
   --focus-ring: rgb(37 99 235 / 22%);
-  --danger-ring: rgb(185 28 28 / 18%);
-  --placeholder: #6b7280;
   --success: #166534;
   --success-bg: #dcfce7;
   --warning: #92400e;
   --warning-bg: #fef3c7;
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
+  --danger-ring: rgb(185 28 28 / 18%);
   --info-bg: #e0f2fe;
   --info: #075985;
+  --skeleton: #e5e7eb;
+  --skeleton-shine: #f3f4f6;
+  --placeholder: #6b7280;
+  --backdrop: rgb(17 24 39 / 55%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 10%);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 8%);
 
+  /* Delivery status colours (badges). Each pair is at least 4.5:1. */
+  --status-LABEL_CREATED-bg: #f1f5f9;
+  --status-LABEL_CREATED-fg: #334155;
+  --status-AT_WAREHOUSE-bg: #e0e7ff;
+  --status-AT_WAREHOUSE-fg: #3730a3;
+  --status-OUT_FOR_DELIVERY-bg: #fef3c7;
+  --status-OUT_FOR_DELIVERY-fg: #92400e;
+  --status-DELIVERED-bg: #dcfce7;
+  --status-DELIVERED-fg: #166534;
+  --status-FAILED_ATTEMPT-bg: #fee2e2;
+  --status-FAILED_ATTEMPT-fg: #991b1b;
+
+  /* Jitsu defaults; BrandScope overrides the -light/-dark pairs per tracking. */
   --brand: #0b5d3b;
   --on-brand: #ffffff;
-  --brand-ink: #0b5d3b;
-  --brand-tint: #e7efeb;
+  --brand-ink-light: #0b5d3b;
+  --brand-ink-dark: #548e76;
+  --brand-tint-light: #e7efeb;
+  --brand-tint-dark: #132829;
+  --brand-ink: var(--brand-ink-light);
+  --brand-tint: var(--brand-tint-light);
 
   --radius: 12px;
   --radius-sm: 8px;
   --radius-control: 10px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 10%);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -43,6 +67,58 @@
   background: var(--page);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+:root[data-theme='dark'] {
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border: #2a3441;
+  --border-strong: #3b4655;
+  --surface: #151b24;
+  --surface-raised: #1b2330;
+  --page: #0b0f15;
+  --focus: #60a5fa;
+  --focus-ring: rgb(96 165 250 / 28%);
+  --success: #86efac;
+  --success-bg: #12301f;
+  --warning: #fcd34d;
+  --warning-bg: #3a2a0c;
+  --danger: #fca5a5;
+  --danger-bg: #3b1515;
+  --danger-ring: rgb(252 165 165 / 22%);
+  --info-bg: #0c2a3d;
+  --info: #7dd3fc;
+  --skeleton: #1f2733;
+  --skeleton-shine: #2a3441;
+  --placeholder: #8b95a3;
+  --backdrop: rgb(0 0 0 / 65%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 1px 3px rgb(0 0 0 / 50%);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 40%);
+
+  --status-LABEL_CREATED-bg: #263241;
+  --status-LABEL_CREATED-fg: #e2e8f0;
+  --status-AT_WAREHOUSE-bg: #272a5c;
+  --status-AT_WAREHOUSE-fg: #c7d2fe;
+  --status-OUT_FOR_DELIVERY-bg: #4a320c;
+  --status-OUT_FOR_DELIVERY-fg: #fde68a;
+  --status-DELIVERED-bg: #133b24;
+  --status-DELIVERED-fg: #bbf7d0;
+  --status-FAILED_ATTEMPT-bg: #4a1919;
+  --status-FAILED_ATTEMPT-fg: #fecaca;
+
+  --brand-ink: var(--brand-ink-dark);
+  --brand-tint: var(--brand-tint-dark);
+  color-scheme: dark;
+}
+
+/* Re-resolve the brand pair on every BrandScope (custom properties resolve where declared). */
+.brand-scope {
+  --brand-ink: var(--brand-ink-light);
+  --brand-tint: var(--brand-tint-light);
+}
+:root[data-theme='dark'] .brand-scope {
+  --brand-ink: var(--brand-ink-dark);
+  --brand-tint: var(--brand-tint-dark);
 }
 
 *,

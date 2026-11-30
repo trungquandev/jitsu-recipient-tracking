@@ -4,7 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Track your Jitsu delivery in real time." />
-    <meta name="theme-color" content="#0b5d3b" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151b24" media="(prefers-color-scheme: dark)" />
+    <!--
+      Theme before first paint (no white flash for dark-mode users): the saved choice, else the
+      system setting. Same rule as src/theme/theme.ts.
+    -->
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('jitsu:theme');
+        } catch (e) {}
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' &&
+            !!window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Map tiles are requested as soon as the map chunk loads: open the connection early. -->
     <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
@@ -40,9 +59,20 @@
       nothing moves when that happens.
     -->
     <style>
+      html[data-theme='dark'] {
+        background: #0b0f15;
+        color-scheme: dark;
+      }
       .boot-header {
         background: #fff;
         border-bottom: 1px solid #e5e7eb;
+      }
+      html[data-theme='dark'] .boot-header {
+        background: #151b24;
+        border-bottom-color: #2a3441;
+      }
+      html[data-theme='dark'] .boot-header > div {
+        color: #e5e7eb;
       }
       .boot-header > div {
         max-width: 1080px;

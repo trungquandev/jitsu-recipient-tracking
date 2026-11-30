@@ -3,7 +3,7 @@
   height: 220px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #e5e7eb;
+  background: var(--skeleton);
   /* Let vertical swipes over the map scroll the page on touch devices. */
   touch-action: pan-x pan-y;
 }
@@ -61,4 +61,13 @@
 }
 :global(.leaflet-zoom-anim) :global(.leaflet-marker-icon.jitsu-driver) {
   transition: none;
+}
+
+/* Dark theme: darken the (bright) OpenStreetMap tiles; markers are not affected. */
+:global(:root[data-theme='dark']) .map :global(.leaflet-tile-pane) {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
+}
+/* .map is the Leaflet container itself (overrides leaflet.css's light grey). */
+:global(:root[data-theme='dark']) .map {
+  background: var(--skeleton);
 }

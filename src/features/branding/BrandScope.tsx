@@ -18,7 +18,10 @@ export function BrandScope({
 }) {
   const style = useMemo(() => themeToCssVars(themeFromBranding(branding)), [branding]);
   return (
-    <div className={className} style={style as CSSProperties}>
+    <div
+      className={['brand-scope', className].filter(Boolean).join(' ')}
+      style={style as CSSProperties}
+    >
       {children}
     </div>
   );
