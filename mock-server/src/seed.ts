@@ -206,7 +206,7 @@ export function createSeed(ctx: SeedContext): MockRecord[] {
         driver: { first_name: 'Jordan', vehicle: 'White Ford Transit', lat: null, lng: null },
         destination: { lat: 37.7641, lng: -122.4689 },
         events: [
-          ev('DELIVERED', at(-47 * MINUTE), 'Delivered, handed to the front desk', SF),
+          ev('DELIVERED', at(-47 * MINUTE), 'Package delivered', SF),
           ev('OUT_FOR_DELIVERY', at(-4 * HOUR), 'Out for delivery', SF),
           ev('AT_WAREHOUSE', at(-20 * HOUR), 'Arrived at Jitsu facility', SF),
           ev('LABEL_CREATED', at(-44 * HOUR), 'Shipping label created by the sender', OAKLAND),

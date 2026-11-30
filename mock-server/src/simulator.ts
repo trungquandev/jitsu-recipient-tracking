@@ -103,12 +103,8 @@ export class DeliverySimulator {
     };
     this.store.appendEvent(
       record,
-      ev(
-        'DELIVERED',
-        deliveredAt,
-        `Delivered: ${plan.receivedBy.toLowerCase()}`,
-        'San Francisco, CA',
-      ),
+      // Public timeline text: must not repeat who received it, that is part of the private POD.
+      ev('DELIVERED', deliveredAt, 'Package delivered', 'San Francisco, CA'),
     );
   }
 }
