@@ -7,8 +7,12 @@ import { mergeSnapshot } from './reconcile';
 export const trackingKeys = {
   /** Public data, shared by everyone holding the code. */
   detail: (code: string) => ['tracking', code] as const,
-  /** Verified-only data. A separate root so it can be dropped without touching public data. */
+  /**
+   * Verified-only data. A separate root so it can be dropped without touching public data, and
+   * keyed by token so data obtained with one token can never be shown under another (or none).
+   */
   private: (code: string) => ['tracking-private', code] as const,
+  privateFor: (code: string, token: string) => ['tracking-private', code, token] as const,
 };
 
 /**

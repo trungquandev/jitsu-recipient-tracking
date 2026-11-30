@@ -74,9 +74,9 @@ export function PreferencesForm({
   const save = useMutation({
     mutationFn: (patch: Partial<Preferences>) =>
       run('editPreferences', (token) => api.updatePreferences(code, token, patch)),
-    onSuccess: (outcome) => {
+    onSuccess: async (outcome) => {
       if (outcome.status === 'success') {
-        applyResult(outcome.data);
+        await applyResult(outcome.data);
         onSaved();
       } else if (outcome.status === 'invalid') {
         const fields = outcome.fields as FieldErrors;

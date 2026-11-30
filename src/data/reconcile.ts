@@ -7,9 +7,10 @@
  * 2. The timeline is append-only and kept newest first.
  * 3. `status` follows the newest event. An event older than what we already know (a late or
  *    replayed one) is added to the timeline but does not move the status backwards.
- * 4. A snapshot replaces the public data, except events we already showed that it does not
- *    contain yet: those arrived over the stream after the snapshot was taken (a race), so they
- *    are kept, together with the status they implied.
+ * 4. A snapshot replaces the public data, unless it is *older* than what we already show:
+ *    if our newest event is missing from it, the snapshot was taken before that event (it raced
+ *    a stream update or a mutation response). Then we keep what we have and only add any
+ *    events of the snapshot we did not know.
  */
 import type { DriverLocation, StatusUpdate, Tracking, TrackingEvent } from '../domain/tracking';
 
@@ -40,15 +41,8 @@ export function mergeSnapshot(previous: Tracking | undefined, next: Tracking): T
   if (onlyInPrevious.length === 0) return next;
 
   const events = [...next.events, ...onlyInPrevious].sort(newestFirst);
-  const newestCameFromStream = onlyInPrevious.some((e) => e.id === events[0]?.id);
-  return newestCameFromStream
-    ? {
-        ...next,
-        events,
-        status: previous.status,
-        hasProofOfDelivery: previous.hasProofOfDelivery || next.hasProofOfDelivery,
-      }
-    : { ...next, events };
+  const snapshotIsStale = onlyInPrevious.some((e) => e.id === events[0]?.id);
+  return snapshotIsStale ? { ...previous, events } : { ...next, events };
 }
 
 /** Driver positions are last-write-wins by their own timestamp. */

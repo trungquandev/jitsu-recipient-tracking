@@ -51,10 +51,10 @@ export function ReschedulePanel({
   const submit = useMutation({
     mutationFn: (newDate: string) =>
       run('reschedule', (token) => api.reschedule(tracking.code, token, newDate)),
-    onSuccess: (outcome) => {
+    onSuccess: async (outcome) => {
       switch (outcome.status) {
         case 'success':
-          applyResult(outcome.data);
+          await applyResult(outcome.data);
           setDoneWindow(
             formatDeliveryWindow(
               outcome.data.tracking.eta.start,

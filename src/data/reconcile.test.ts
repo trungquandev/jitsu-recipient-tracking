@@ -54,6 +54,25 @@ describe('mergeSnapshot', () => {
     expect(merged.status).toBe('DELIVERED');
   });
 
+  it('does not let a stale poll undo a reschedule that just succeeded', () => {
+    const rescheduled = makeTracking({
+      ...base,
+      status: 'AT_WAREHOUSE',
+      rescheduleCount: 1,
+      eta: { start: '2026-12-01T22:00:00Z', end: '2026-12-02T00:00:00Z' },
+      availableDates: ['2026-12-02'],
+      events: [
+        makeEvent({ id: 'r1', type: 'RESCHEDULED', timestamp: '2026-11-28T17:00:00Z' }),
+        ...base.events,
+      ],
+    });
+    const pollFromBefore = makeTracking({ ...base, status: 'AT_WAREHOUSE' }); // count 0, old window
+    const merged = mergeSnapshot(rescheduled, pollFromBefore);
+    expect(merged.rescheduleCount).toBe(1);
+    expect(merged.eta).toEqual(rescheduled.eta);
+    expect(merged.availableDates).toEqual(['2026-12-02']);
+  });
+
   it('never mixes two different trackings', () => {
     const other = makeTracking({ code: 'JT-2', events: [] });
     expect(mergeSnapshot(base, other)).toBe(other);

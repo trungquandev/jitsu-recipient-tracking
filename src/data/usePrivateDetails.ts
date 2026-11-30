@@ -8,7 +8,7 @@ import { verificationStore } from './verificationStore';
 
 export function privateDetailsQuery(api: TrackingApi, code: string, token: string | null) {
   return queryOptions({
-    queryKey: trackingKeys.private(code),
+    queryKey: trackingKeys.privateFor(code, token ?? ''),
     queryFn: async ({ signal }) => {
       if (!token) throw new Error('Not verified');
       try {
