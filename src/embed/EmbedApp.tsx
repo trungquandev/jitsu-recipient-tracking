@@ -33,8 +33,8 @@ export function EmbedApp({ search }: { search: string }) {
   const fullPage = new URL(`/track/${code}`, window.location.origin);
   if (lang) fullPage.searchParams.set('lang', lang);
   return (
-    <div className={styles.root}>
+    <main className={styles.root}>
       <TrackingWidget code={code} fullPageUrl={fullPage.href} />
-    </div>
+    </main>
   );
 }

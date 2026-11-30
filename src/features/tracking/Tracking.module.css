@@ -51,9 +51,9 @@
   display: grid;
   gap: 2px;
 }
+/* No opacity tricks on brand backgrounds: --on-brand is the only colour guaranteed 4.5:1. */
 .heroWindowLabel {
   font-size: 0.8125rem;
-  opacity: 0.85;
 }
 .heroWindowValue {
   font-weight: 700;

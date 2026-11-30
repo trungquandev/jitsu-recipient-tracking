@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { isApiError } from '../../api/errors';
 import { PageShell } from '../../app/PageShell';
@@ -7,6 +6,7 @@ import { useTrackingQuery } from '../../data/useTracking';
 import { parseTrackingCode } from '../../domain/trackingCode';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Alert } from '../../ui/Alert';
+import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { BrandLogo } from '../branding/BrandLogo';
 import { JitsuLogo } from '../branding/JitsuLogo';
 import { BrandScope } from '../branding/BrandScope';
@@ -41,9 +41,7 @@ function TrackingScreen({ code }: { code: string }) {
   const tracking = query.data;
   const live = useLiveTracking(code, tracking?.status);
 
-  useEffect(() => {
-    document.title = tracking ? `${code} · ${tracking.senderName}` : `${code} · Jitsu`;
-  }, [code, tracking]);
+  useDocumentTitle(tracking ? `${code} · ${tracking.senderName}` : `${code} · Jitsu`);
 
   if (!tracking) {
     // No data yet: neutral (Jitsu) look, never the previous tracking's branding.
@@ -52,11 +50,7 @@ function TrackingScreen({ code }: { code: string }) {
       content = <TrackingNotFound code={code} />;
     } else if (query.isError) {
       content = (
-        <TrackingLoadError
-          error={query.error}
-          retrying={query.isFetching}
-          onRetry={() => void query.refetch()}
-        />
+        <TrackingLoadError retrying={query.isFetching} onRetry={() => void query.refetch()} />
       );
     } else {
       content = <TrackingLoading retrying={query.failureCount > 0} />;
@@ -75,11 +69,7 @@ function TrackingScreen({ code }: { code: string }) {
           />
         }
       >
-        {query.isRefetchError && (
-          <Alert tone="warning" className="stale-alert">
-            {t('tracking.staleData')}
-          </Alert>
-        )}
+        {query.isRefetchError && <Alert tone="warning">{t('tracking.staleData')}</Alert>}
         <VerificationProvider code={code}>
           <TrackingDetails tracking={tracking} live={live} />
         </VerificationProvider>

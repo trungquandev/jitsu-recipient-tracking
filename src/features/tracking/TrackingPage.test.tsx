@@ -40,7 +40,7 @@ describe('TrackingPage states', () => {
       },
     );
     renderApp('/track/JT-1004', api);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Arriving');
+    expect(await screen.findByRole('heading', { level: 1, name: /^Arriving/ })).toBeVisible();
     expect(calls).toBe(3);
   });
 
@@ -59,7 +59,7 @@ describe('TrackingPage states', () => {
     const retry = await screen.findByRole('button', { name: 'Try again' });
     fail = false;
     await userEvent.click(retry);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Arriving');
+    expect(await screen.findByRole('heading', { level: 1, name: /^Arriving/ })).toBeVisible();
   });
 });
 
@@ -107,7 +107,7 @@ describe('privacy of the proof of delivery', () => {
     const outForDelivery = makeTrackingDto();
     const { api, streams } = createFakeApi({ 'JT-1004': outForDelivery });
     const { queryClient } = renderApp('/track/JT-1004', api);
-    await screen.findByRole('heading', { level: 1 });
+    await screen.findByRole('heading', { level: 1, name: /^(Arriving|Your driver)/ });
     await waitFor(() => expect(streams).toHaveLength(1));
     // Make the resync snapshot return the delivered state, as the server would.
     vi.mocked(api.getTracking).mockResolvedValue(
@@ -178,7 +178,7 @@ describe('branding', () => {
     expect(brandedWrapper()).toBeNull();
 
     await act(async () => releaseSecond());
-    await screen.findByRole('heading', { level: 1 });
+    await screen.findByRole('heading', { level: 1, name: /^(Arriving|Your driver)/ });
     expect(brandedWrapper()?.style.getPropertyValue('--brand')).toBe('#0B5D3B');
   });
 });

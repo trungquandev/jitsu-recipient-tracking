@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import type { ApiError } from '../../api/errors';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
@@ -12,6 +11,7 @@ export function TrackingLoading({ retrying }: { retrying: boolean }) {
   const { t } = useI18n();
   return (
     <div className={styles.loading} aria-busy="true">
+      <h1 className="visually-hidden">{t('tracking.loading')}</h1>
       <p role="status" className={retrying ? styles.slow : 'visually-hidden'}>
         {retrying && <Spinner />}
         {retrying ? t('tracking.slow') : t('tracking.loading')}
@@ -54,11 +54,9 @@ export function InvalidTrackingCode({ value }: { value: string }) {
 }
 
 export function TrackingLoadError({
-  error,
   retrying,
   onRetry,
 }: {
-  error: ApiError | Error;
   retrying: boolean;
   onRetry: () => void;
 }) {
@@ -76,7 +74,6 @@ export function TrackingLoadError({
             {t('tracking.otherCode')}
           </Link>
         </div>
-        <p className="visually-hidden">{error.message}</p>
       </Card>
     </div>
   );
