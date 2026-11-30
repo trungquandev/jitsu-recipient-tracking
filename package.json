@@ -10,6 +10,7 @@
     "dev": "concurrently -k -n mock,web -c blue,green \"npm:dev:mock\" \"npm:dev:web\"",
     "dev:web": "vite",
     "dev:mock": "tsx watch mock-server/src/index.ts",
+    "dev:demo": "concurrently -k -n mock,web -c blue,green \"npm:dev:mock -- --demo\" \"npm:dev:web\"",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
