@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex: none;
 }
 
 /* Shared look of the two header controls */
@@ -107,7 +108,11 @@
   color: var(--brand-ink);
 }
 
-@media (max-width: 359px) {
+.triggerLabel {
+  white-space: nowrap;
+}
+/* Small phones: flag only (the button's accessible name still says the language). */
+@media (max-width: 374px) {
   .triggerLabel {
     display: none;
   }

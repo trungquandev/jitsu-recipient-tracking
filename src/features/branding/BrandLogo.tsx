@@ -30,7 +30,18 @@ function ClientLogo({ url, name }: { url: string | null; name: string }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
     return (
-      <span style={{ fontWeight: 800, fontSize: '1.125rem', color: 'var(--brand-ink)' }}>
+      <span
+        style={{
+          display: 'block',
+          maxWidth: '100%',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          fontWeight: 800,
+          fontSize: '1.125rem',
+          color: 'var(--brand-ink)',
+        }}
+      >
         {name}
       </span>
     );

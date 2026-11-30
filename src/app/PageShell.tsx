@@ -25,7 +25,7 @@ export function PageShell({
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          {brand ?? <JitsuLogo />}
+          <div className={styles.brand}>{brand ?? <JitsuLogo />}</div>
           <HeaderActions />
         </div>
       </header>
