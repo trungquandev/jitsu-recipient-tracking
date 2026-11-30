@@ -1,4 +1,5 @@
 import type { ApiErrorBodyDto } from './contract';
+import { takeEarlyResponse } from './earlyResponse';
 import { ApiError, kindFromStatus } from './errors';
 
 export interface RequestOptions {
@@ -41,18 +42,25 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
     if (signal?.aborted) controller.abort();
     signal?.addEventListener('abort', forwardAbort, { once: true });
 
+    // A plain public GET may already be in flight since before the app booted.
+    const early = method === 'GET' && !token ? takeEarlyResponse(url(path)) : undefined;
+    if (early)
+      controller.signal.addEventListener('abort', () => early.controller.abort(), { once: true });
+
     let response: Response;
     try {
-      response = await doFetch(url(path), {
-        method,
-        signal: controller.signal,
-        headers: {
-          Accept: 'application/json',
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-      });
+      response = early
+        ? await early.response
+        : await doFetch(url(path), {
+            method,
+            signal: controller.signal,
+            headers: {
+              Accept: 'application/json',
+              ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: body !== undefined ? JSON.stringify(body) : undefined,
+          });
     } catch (cause) {
       if (timedOut) throw new ApiError('timeout', null, null, {}, { cause });
       if (signal?.aborted) throw new ApiError('aborted', null, null, {}, { cause });

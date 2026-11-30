@@ -9,6 +9,29 @@
     <!-- Map tiles are requested as soon as the map chunk loads: open the connection early. -->
     <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
     <title>Track your package · Jitsu</title>
+    <!--
+      Render-as-you-fetch for SMS links (/track/JT-1234): start the tracking request now, in
+      parallel with the app bundle download, instead of after React has booted. The HTTP
+      client adopts this in-flight response (src/api/earlyResponse.ts). Inline on purpose:
+      no extra round trip. A production CSP needs this script's sha256 hash.
+    -->
+    <script>
+      (function () {
+        var match = /^\/track\/(JT-\d+)\/?$/i.exec(location.pathname);
+        if (!match || !window.fetch || !window.AbortController) return;
+        var base = '%VITE_API_BASE_URL%';
+        if (base.charAt(0) === '%') base = '/api';
+        var url = base.replace(/\/$/, '') + '/tracking/' + match[1].toUpperCase();
+        var controller = new AbortController();
+        var response = fetch(url, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        response.catch(function () {});
+        window.__jitsuEarlyResponses = {};
+        window.__jitsuEarlyResponses[url] = { response: response, controller: controller };
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
