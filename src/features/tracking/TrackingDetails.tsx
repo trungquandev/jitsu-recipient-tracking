@@ -1,0 +1,34 @@
+import { useDriverPosition, type LiveTracking } from '../../data/useLiveTracking';
+import type { Tracking } from '../../domain/tracking';
+import { ProgressSteps } from './ProgressSteps';
+import { StatusHero } from './StatusHero';
+import { Timeline } from './Timeline';
+import styles from './Tracking.module.css';
+import { TrackingFacts } from './TrackingFacts';
+import { useTrackingAnnouncements } from './useTrackingAnnouncements';
+import { Card } from '../../ui/Card';
+
+export function TrackingDetails({ tracking, live }: { tracking: Tracking; live: LiveTracking }) {
+  const driverPosition = useDriverPosition(live.positionStore, tracking);
+  const driverVisible = driverPosition !== null;
+  useTrackingAnnouncements(tracking, driverVisible);
+
+  return (
+    <div className={styles.layout}>
+      <div className={styles.column}>
+        <StatusHero
+          tracking={tracking}
+          driverVisible={driverVisible}
+          connection={live.connection}
+        />
+        <Card>
+          <ProgressSteps status={tracking.status} />
+        </Card>
+      </div>
+      <div className={styles.column}>
+        <Timeline events={tracking.events} />
+        <TrackingFacts tracking={tracking} />
+      </div>
+    </div>
+  );
+}

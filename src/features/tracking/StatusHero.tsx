@@ -1,0 +1,46 @@
+import { useEffect, useRef } from 'react';
+import type { LiveConnection } from '../../data/useLiveTracking';
+import type { Tracking } from '../../domain/tracking';
+import { useI18n } from '../../i18n/I18nProvider';
+import { ConnectionBadge } from './ConnectionBadge';
+import styles from './Tracking.module.css';
+import { useStatusText } from './useStatusText';
+
+export function StatusHero({
+  tracking,
+  driverVisible,
+  connection,
+}: {
+  tracking: Tracking;
+  driverVisible: boolean;
+  connection: LiveConnection;
+}) {
+  const { t } = useI18n();
+  const text = useStatusText(tracking, driverVisible);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Client-side navigation does not move focus like a page load would: put it on the
+  // headline so keyboard and screen reader users start from what matters.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, [tracking.code]);
+
+  return (
+    <section className={styles.hero} aria-labelledby="tracking-headline">
+      <div className={styles.heroTop}>
+        <span>{tracking.code}</span>
+        <ConnectionBadge connection={connection} />
+      </div>
+      <h1 id="tracking-headline" ref={headingRef} tabIndex={-1} className={styles.heroTitle}>
+        {text.title}
+      </h1>
+      <p className={styles.heroDetail}>{text.detail}</p>
+      {text.window && (
+        <p className={styles.heroWindow}>
+          <span className={styles.heroWindowLabel}>{t('detail.window')}</span>
+          <span className={styles.heroWindowValue}>{text.window}</span>
+        </p>
+      )}
+    </section>
+  );
+}
