@@ -84,11 +84,13 @@ export class TrackingStreamSync {
     return this.state;
   }
 
-  start(): void {
+  /** Starts syncing, or starts suspended when the page is already hidden or offline. */
+  start(suspended: 'paused' | 'offline' | null = null): void {
     if (this.running) return;
     this.running = true;
-    this.suspendedAs = null;
-    this.connect();
+    this.suspendedAs = suspended;
+    if (suspended) this.setState(suspended);
+    else this.connect();
   }
 
   stop(): void {
