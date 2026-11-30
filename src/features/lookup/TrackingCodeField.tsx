@@ -118,7 +118,8 @@ export function TrackingCodeField({
         aria-invalid={invalid}
         aria-describedby={describedBy}
       />
-      {loading && hasQuery && (
+      {/* Only while the list is open: after Escape, a submit or a blur nothing is pending for the user. */}
+      {loading && showPopup && (
         <span className={styles.inputSpinner} aria-hidden="true">
           <Spinner />
         </span>
