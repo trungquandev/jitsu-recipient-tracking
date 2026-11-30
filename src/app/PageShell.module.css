@@ -45,3 +45,7 @@
   font-size: 0.875rem;
   padding-bottom: var(--space-6);
 }
+
+.offline {
+  margin-bottom: var(--space-4);
+}
