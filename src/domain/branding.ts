@@ -37,8 +37,15 @@ interface Rgb {
 
 export const JITSU_BRAND_COLOR = '#0B5D3B';
 const SURFACE = '#FFFFFF';
-/** Must match --surface in the dark theme (styles/global.css). */
-export const DARK_SURFACE = '#151B24';
+/**
+ * Brand ink must be readable on every background it can sit on, so it is checked against the
+ * least favourable one of each theme (styles/global.css): --page (#f3f4f6) in light, the lighter
+ * --surface-raised (#1b2330) in dark. Darker/lighter backgrounds then only add contrast.
+ */
+export const LIGHT_INK_BACKGROUND = '#F3F4F6';
+export const DARK_INK_BACKGROUND = '#1B2330';
+/** --surface in the dark theme, used for the dark tint. */
+const DARK_SURFACE = '#151B24';
 const DARK_TEXT = '#111827';
 const LIGHT_TEXT = '#FFFFFF';
 /** WCAG AA for normal text. */
@@ -128,8 +135,8 @@ export function themeFromBranding(branding: Branding | null, senderName?: string
   return {
     brand,
     onBrand,
-    brandInk: ensureContrast(brand, SURFACE, MIN_TEXT_CONTRAST),
-    brandInkDark: ensureContrast(brand, DARK_SURFACE, MIN_TEXT_CONTRAST),
+    brandInk: ensureContrast(brand, LIGHT_INK_BACKGROUND, MIN_TEXT_CONTRAST),
+    brandInkDark: ensureContrast(brand, DARK_INK_BACKGROUND, MIN_TEXT_CONTRAST),
     brandTint: toHex(mix(parseHexColor(brand)!, parseHexColor(SURFACE)!, 0.9)),
     brandTintDark: toHex(mix(parseHexColor(brand)!, parseHexColor(DARK_SURFACE)!, 0.8)),
     logoUrl: branding ? sanitizeLogoUrl(branding.logoUrl) : null,
