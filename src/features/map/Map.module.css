@@ -1,0 +1,62 @@
+.frame {
+  position: relative;
+  height: 220px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #e5e7eb;
+  /* Let vertical swipes over the map scroll the page on touch devices. */
+  touch-action: pan-x pan-y;
+}
+@media (min-width: 600px) {
+  .frame {
+    height: 300px;
+  }
+}
+.map {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+.caption {
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+}
+.attribution {
+  margin-top: var(--space-1);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.attribution a {
+  color: inherit;
+}
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+/* Leaflet markers (global class names set in TrackingMap) */
+:global(.jitsu-pin) {
+  color: var(--brand-ink);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 30%));
+}
+:global(.jitsu-driver) {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #111827;
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  font-weight: 800;
+  font-size: 14px;
+  transition: transform 0.9s linear;
+}
+:global(.leaflet-zoom-anim) :global(.jitsu-driver) {
+  transition: none;
+}
