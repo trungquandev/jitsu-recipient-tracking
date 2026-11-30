@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Verification } from '../../api/trackingApi';
 import { verificationStore } from '../../data/verificationStore';
 import { createFakeApi } from '../../test/fakeApi';
@@ -13,6 +13,16 @@ async function verifyWith(postalCode: string) {
   await userEvent.type(input, postalCode);
   await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 }
+
+// The fixtures are dated 2026-11-28: pin the clock so wording ("today", "running late")
+// does not depend on when the tests run. Only Date is faked; timers stay real.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-28T20:00:00Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('editing preferences across a token expiry', () => {
   it('keeps the form and what was typed when the token is dropped', async () => {

@@ -1,10 +1,20 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
 import { createFakeApi } from '../../test/fakeApi';
 import { makeEventDto, makeTrackingDto, SECRET_POD } from '../../test/fixtures';
 import { renderApp } from '../../test/renderApp';
+
+// The fixtures are dated 2026-11-28: pin the clock so wording ("today", "running late")
+// does not depend on when the tests run. Only Date is faked; timers stay real.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-28T20:00:00Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('TrackingPage states', () => {
   it('redirects a lower-case URL to the canonical one', async () => {

@@ -42,7 +42,7 @@ export class VerificationStore {
 
   constructor(
     private readonly storage: StorageLike = safeSessionStorage(),
-    private readonly now: () => number = Date.now,
+    private readonly now: () => number = () => Date.now(),
   ) {}
 
   /** The stored verification for `code` if it is still usable, otherwise null. */
