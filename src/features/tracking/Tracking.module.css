@@ -98,9 +98,12 @@
 
 /* ---------------------------------------------------------------- progress */
 .progress {
+  /* Room between labels: in the widget the columns are wide enough for "Label created" to fit
+     on one line, and with a 4px gap it ran into "At warehouse". */
+  --step-gap: var(--space-2);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--step-gap);
   counter-reset: step;
 }
 .step {
@@ -112,6 +115,8 @@
   font-size: 0.75rem;
   line-height: 1.25;
   color: var(--text-muted);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .step::before {
   /* connector to the previous step */
@@ -119,7 +124,7 @@
   position: absolute;
   top: 11px;
   right: 50%;
-  width: calc(100% + var(--space-1));
+  width: calc(100% + var(--step-gap));
   height: 3px;
   background: var(--border);
   z-index: 0;
