@@ -1,0 +1,4 @@
+# Tracking pages show a recipient's first name and partial address: keep them out of search.
+User-agent: *
+Disallow: /track/
+Disallow: /embed.html
