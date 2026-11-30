@@ -42,6 +42,21 @@ describe('LookupPage', () => {
     expect(router.state.location.pathname).toBe('/track/JT-1004');
   });
 
+  it('does not cover the error message with suggestions after an invalid submit', async () => {
+    const { api } = createFakeApi({});
+    renderApp('/', api);
+    const input = screen.getByRole('combobox', { name: 'Tracking code' });
+    await userEvent.type(input, 'JT1004');
+    await screen.findByRole('option', {}, { timeout: 3000 });
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Track package' }));
+
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(input).toHaveFocus();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('option')).toBeNull();
+  });
+
   it('says so when nothing matches, and Escape closes the list', async () => {
     const { api } = createFakeApi({});
     renderApp('/', api);

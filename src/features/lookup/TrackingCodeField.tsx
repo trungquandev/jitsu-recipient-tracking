@@ -90,7 +90,8 @@ export function TrackingCodeField({
           setOpen(true);
           setActive(-1);
         }}
-        onFocus={() => setOpen(true)}
+        // Opens on typing or ↓, not on focus: after an invalid submit the field is focused
+        // again, and the list must not cover the error message.
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
         placeholder="JT-1004"
