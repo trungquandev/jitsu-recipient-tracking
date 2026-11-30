@@ -4,22 +4,14 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { Card } from '../../ui/Card';
 import { Skeleton } from '../../ui/Skeleton';
 import { distanceMeters, formatDistance } from './geometry';
+import { loadTrackingMap } from './loadTrackingMap';
 import styles from './Map.module.css';
 
 /**
- * Leaflet (~45 kB gzip with its CSS) is loaded on demand so the headline and timeline render
- * first on slow connections. The import is retried a few times: a flaky network should not
- * cost the recipient the map.
+ * Leaflet (~45 kB gzip with its CSS) is not in the main bundle: measured on a throttled phone,
+ * shipping it eagerly delayed the headline by ~270 ms (see README, Performance).
  */
-function importWithRetry<T>(load: () => Promise<T>, attempts = 3): Promise<T> {
-  return load().catch((error: unknown) => {
-    if (attempts <= 1) throw error;
-    return new Promise<T>((resolve) => setTimeout(resolve, 1000)).then(() =>
-      importWithRetry(load, attempts - 1),
-    );
-  });
-}
-const TrackingMap = lazy(() => importWithRetry(() => import('./TrackingMap')));
+const TrackingMap = lazy(loadTrackingMap);
 
 class MapErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },

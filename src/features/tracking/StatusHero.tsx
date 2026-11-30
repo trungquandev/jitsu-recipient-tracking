@@ -23,6 +23,9 @@ export function StatusHero({
   // headline so keyboard and screen reader users start from what matters.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
+    // The metric that matters to a recipient: when the plain-language status is on screen.
+    // Lighthouse lists it under "User Timing marks"; RUM could report it too.
+    performance.mark('jitsu:headline-visible', { detail: { code: tracking.code } });
   }, [tracking.code]);
 
   return (
