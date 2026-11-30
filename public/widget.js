@@ -17,6 +17,10 @@
   if (window.JitsuTracking) return; // loaded twice
 
   var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
+  if (!script || !script.src) {
+    console.error('[jitsu-tracking] load widget.js with a classic <script src="..."> tag');
+    return;
+  }
   var ORIGIN = new URL(script.src, window.location.href).origin;
   var CODE = /^JT-\d+$/i;
   var frames = [];
