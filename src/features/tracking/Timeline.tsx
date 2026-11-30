@@ -14,7 +14,13 @@ export function Timeline({ events }: { events: TrackingEvent[] }) {
         {events.map((event, index) => (
           <li
             key={event.id}
-            className={[styles.event, index === 0 && styles.eventLatest].filter(Boolean).join(' ')}
+            className={[
+              styles.event,
+              index === 0 && styles.eventLatest,
+              event.type === 'FAILED_ATTEMPT' && styles.eventFailed,
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             <span className={styles.eventTitle}>{t(`status.${event.type}`)}</span>
             <span className={styles.eventMeta}>
