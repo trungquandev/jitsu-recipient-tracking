@@ -4,6 +4,10 @@ A mobile-first tracking page for package recipients, with live driver updates ov
 connection, a postal-code check before anything private is shown or changed, client branding,
 an embeddable widget, and a mock API that behaves like a bad mobile network.
 
+**Live demo:** https://jitsu-demo.trungquandev.com (mock API with real latency and ~10% failing
+requests; scenarios play out in real time and start over once the demo has been idle for a while,
+or right away with `curl -X POST https://jitsu-demo.trungquandev.com/api/__mock/reset`)
+
 **Video walkthrough (mobile screen):** _link to be added_
 
 | Live driver, fixed map                       | Client branding, driver not visible yet                     | Verification                                   | Proof of delivery                                  |
