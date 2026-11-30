@@ -18,6 +18,7 @@ import {
 } from './PageStates';
 import { VerificationProvider } from '../verification/VerificationProvider';
 import { BackLink } from './BackLink';
+import styles from './Tracking.module.css';
 import { TrackingDetails } from './TrackingDetails';
 
 export function TrackingPage() {
@@ -79,7 +80,10 @@ function TrackingScreen({ code }: { code: string }) {
           />
         }
       >
-        <BackLink />
+        <div className={styles.navRow}>
+          <BackLink />
+          <span className={styles.navCode}>{code}</span>
+        </div>
         {query.isRefetchError && <Alert tone="warning">{t('tracking.staleData')}</Alert>}
         <VerificationProvider code={code}>
           <TrackingDetails tracking={tracking} live={live} />

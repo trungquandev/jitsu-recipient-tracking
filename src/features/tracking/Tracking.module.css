@@ -285,6 +285,21 @@
 }
 
 /* ---------------------------------------------------------------- back link */
+.navRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.navCode {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  /* Same vertical rhythm as the back link it sits next to. */
+  margin: calc(var(--space-2) * -1) 0 var(--space-2);
+}
 .back {
   display: inline-flex;
   align-items: center;

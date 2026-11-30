@@ -3,6 +3,7 @@ import type { LiveConnection } from '../../data/useLiveTracking';
 import type { Tracking } from '../../domain/tracking';
 import { useI18n } from '../../i18n/I18nProvider';
 import { ConnectionBadge } from './ConnectionBadge';
+import { StatusBadge } from './StatusBadge';
 import styles from './Tracking.module.css';
 import { useStatusText } from './useStatusText';
 
@@ -30,8 +31,10 @@ export function StatusHero({
 
   return (
     <section className={styles.hero} aria-labelledby="tracking-headline">
+      {/* The same status pill as on the start page and in the widget: the band itself is the
+          sender's brand colour, so the status colour has to travel with the badge. */}
       <div className={styles.heroTop}>
-        <span>{tracking.code}</span>
+        <StatusBadge status={tracking.status} />
         <ConnectionBadge connection={connection} />
       </div>
       <h1 id="tracking-headline" ref={headingRef} tabIndex={-1} className={styles.heroTitle}>

@@ -5,6 +5,7 @@ import type { Tracking } from '../domain/tracking';
 import { BrandLogo } from '../features/branding/BrandLogo';
 import { BrandScope } from '../features/branding/BrandScope';
 import { ConnectionBadge } from '../features/tracking/ConnectionBadge';
+import { StatusBadge } from '../features/tracking/StatusBadge';
 import { ProgressSteps } from '../features/tracking/ProgressSteps';
 import { useStatusText } from '../features/tracking/useStatusText';
 import { useTrackingAnnouncements } from '../features/tracking/useTrackingAnnouncements';
@@ -84,7 +85,7 @@ function WidgetCard({
       </div>
       <div className={styles.status}>
         <div className={styles.statusTop}>
-          <span>{t(`status.${tracking.status}`)}</span>
+          <StatusBadge status={tracking.status} />
           <ConnectionBadge connection={live.connection} />
         </div>
         <h1 id="widget-title" className={styles.title}>

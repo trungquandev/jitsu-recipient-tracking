@@ -324,6 +324,12 @@ fill. When the brand colour is used as text or thin accents on white, it is dark
 reaches 4.5:1, so a pale yellow brand still gets readable links. A logo that fails to load falls
 back to the sender's name (try JT-1008).
 
+Colour has two separate jobs, and each one is visible everywhere. Status colours say what is
+happening: the same badge appears in the demo list, in the status band and in the widget. The
+brand colour says who the package is from, and fills the status band. When only the list showed
+status colours and only the detail page showed the brand, an orange "Out for delivery" row opened
+onto a navy page and the colour seemed to change meaning.
+
 ### Retries: reads vs writes
 
 - **Reads** retry transient failures (503, network, timeout) 3 times with backoff and jitter;
