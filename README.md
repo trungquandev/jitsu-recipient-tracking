@@ -10,6 +10,10 @@ an embeddable widget, and a mock API that behaves like a bad mobile network.
 | -------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
 | ![](docs/screenshots/live-driver-mobile.png) | ![](docs/screenshots/branded-driver-not-visible-mobile.png) | ![](docs/screenshots/verify-dialog-mobile.png) | ![](docs/screenshots/proof-of-delivery-mobile.png) |
 
+| Code suggestions while typing                       | Demo scenarios with status colours         | Dark mode (follows the system)                    |
+| --------------------------------------------------- | ------------------------------------------ | ------------------------------------------------- |
+| ![](docs/screenshots/lookup-suggestions-mobile.png) | ![](docs/screenshots/demo-list-mobile.png) | ![](docs/screenshots/live-driver-dark-mobile.png) |
+
 ---
 
 ## Contents
@@ -28,6 +32,8 @@ an embeddable widget, and a mock API that behaves like a bad mobile network.
   - [Retries: reads vs writes](#retries-reads-vs-writes)
   - [The mock API](#the-mock-api)
   - [The embeddable widget](#the-embeddable-widget)
+  - [Light and dark theme](#light-and-dark-theme)
+  - [Start page: demo scenarios and code suggestions](#start-page-demo-scenarios-and-code-suggestions)
   - [Accessibility](#accessibility)
   - [Performance on weak networks](#performance-on-weak-networks)
 - [What is shared between features and the widget](#what-is-shared-between-features-and-the-widget)
@@ -110,6 +116,10 @@ trackings, keyboard and screen reader support with announcements.
 **Extra credit:** embeddable widget (`<script>` + iframe) with a hostile demo host page,
 Vietnamese localisation including date/time formats, measured performance work, the stream
 pauses while the tab is hidden, and tests for permissions, time zones and reconnection.
+
+**Polish:** light/dark theme following the system with a sun/moon toggle, a language menu with
+flags, a back link on tracking pages, tracking code suggestions while typing (demo data), and
+colour-coded demo scenarios on the start page.
 
 ---
 
@@ -333,7 +343,7 @@ is exactly what makes reconnection meaningful to test. Switching to the real API
 A client adds:
 
 ```html
-<div data-jitsu-tracking="JT-1004" data-lang="en"></div>
+<div data-jitsu-tracking="JT-1004" data-lang="en" data-theme="auto"></div>
 <script async src="https://track.jitsu.example/widget.js"></script>
 ```
 
@@ -353,20 +363,50 @@ global Comic Sans, `!important` colours, borders on every `div`, and rules targe
 
 ![](docs/screenshots/widget-on-hostile-host-page.png)
 
+### Light and dark theme
+
+The theme follows the operating system until the recipient presses the sun/moon toggle. The
+choice is only stored when it differs from the system's, so toggling back returns to
+"follow the system" (including later changes, such as automatic dark mode at night). An inline
+script sets `<html data-theme>` before the first paint, so dark-mode users never see a white
+flash; the rule itself lives in `src/theme/theme.ts` as small, tested functions.
+
+Both themes are token sets in `styles/global.css`. Client branding gets a light and a dark
+variant of its "ink" (the brand colour used as text), each checked to 4.5:1 against the least
+favourable background of its theme; map tiles are darkened with a CSS filter. The widget stays
+light unless the host asks for `data-theme="dark"` or `"auto"`: it lives in someone else's page
+and should not guess.
+
+### Start page: demo scenarios and code suggestions
+
+To make reviewing easy, the start page lists the mock's scenarios as large rows with a coloured
+status badge (the status is always written out; colour only helps scanning), what each scenario
+demonstrates and its postal code. The code field suggests matching scenarios as you type: a WAI-ARIA
+combobox, debounced 250 ms, with a simulated 250-600 ms lookup that shows a loading state and is
+cancelled when you type past it.
+
+Both are behind `VITE_SHOW_DEMO_CODES` on purpose. **A real tracking page must never suggest codes
+from a server**: anyone could enumerate other people's parcels. A production source for the same
+component would be the codes this device has already opened.
+
 ### Accessibility
 
 - Every state has a heading; focus moves to the headline after client-side navigation, and to the
   relevant section after a dialog replaces the button that opened it.
 - The verification dialog is a native `<dialog>` opened with `showModal()`: focus trap, Escape and
   inert background come from the platform; focus returns to the opener.
+- The code field is a combobox (list autocomplete) and the language picker a listbox, both with
+  the WAI-ARIA keyboard model and `aria-activedescendant`; the result count is announced.
 - Announcements through two persistent live regions, only for moments that matter: out for
   delivery, driver nearby, delivered, failed attempt. Never per position update.
 - The progress indicator is an ordered list with `aria-current="step"` and text states; the map is
   `aria-hidden` with a text description; the character counter is announced only near the limit,
   debounced.
-- 44 px touch targets, visible focus, reduced-motion respected, all brand colours contrast-checked.
-- axe-core (WCAG 2.1 A/AA + best practices) reports no violations on the start page, every sample
-  tracking, the dialog, the forms and the widget; Lighthouse accessibility is 100.
+- 44 px touch targets, visible focus (a soft ring on inputs, a real outline in forced-colors mode),
+  reduced-motion respected, all brand colours contrast-checked in both themes.
+- axe-core (WCAG 2.1 A/AA + best practices) reports no violations, in light and dark, on the start
+  page (also with suggestions and the language menu open), every sample tracking, the dialog, the
+  forms and the widget; Lighthouse accessibility is 100.
 
 ### Performance on weak networks
 
@@ -379,11 +419,13 @@ median of 3 runs, `/track/JT-1004`:
 | Baseline (map already lazy-loaded)                          | 2.08 s                 | 2.73 s            | 4.98 s   |
 | + start the tracking request in the HTML, before the bundle | 2.13 s                 | **2.20 s**        | 4.45 s   |
 | + static app shell in the HTML                              | **1.25 s**             | 2.13 s            | 4.39 s   |
+| + theme, language menu, code suggestions (+3.7 kB gzip)     | 1.29 s                 | 2.20 s            | 4.62 s³  |
 | _Tried: Leaflet in the main bundle_                         | _2.40 s_               | _2.46 s_          | _3.91 s_ |
 | _Tried: preloading the map chunk during the request_        | _no measurable change_ |                   |          |
 
 ¹ A `jitsu:headline-visible` User Timing mark: the moment the plain-language status is on screen,
 which is what a recipient opened the SMS link for. ² The LCP element on this page is a map tile.
+³ Within run-to-run noise: tile downloads from the public OSM servers vary by a few hundred ms.
 
 What that shows and what was kept:
 
@@ -416,6 +458,7 @@ accessibility 100, best practices 96 (the low-resolution tiles above); start pag
 | `usePrivateDetails()`                                            | proof of delivery and preferences                                           |
 | `selectHeadline()` + `statusText()`                              | page hero and widget card                                                   |
 | `ProgressSteps`, `ConnectionBadge`, `BrandScope`, `BrandLogo`    | page and widget                                                             |
+| `StatusBadge`, `.control` input style, theme tokens              | demo list, suggestions, every form; page and widget (theme)                 |
 | `useTrackingAnnouncements` + `LiveAnnouncer`                     | page and widget                                                             |
 | `datetime.ts`, `branding.ts`, i18n catalogues                    | everything that shows a date, a colour or a sentence                        |
 | `AppProviders` (query client, API, i18n, announcer)              | page and widget entries                                                     |
@@ -446,7 +489,7 @@ The widget is not a copy: it composes these pieces with its own compact layout (
 
 ## Testing
 
-`npm test` runs 174 tests (Vitest; jsdom for the app, Node for the mock):
+`npm test` runs 187 tests (Vitest; jsdom for the app, Node for the mock):
 
 - **Permissions**: policy table for every status, reschedule limits, no dates, POD availability.
 - **Time zones**: one window seen from 7 zones (UTC−11 to UTC+14), midnight crossing, DST, calendar
@@ -457,12 +500,14 @@ The widget is not a copy: it composes these pieces with its own compact layout (
 - **Merge rules**, **protected flow** (every branch: locked, cancel, 401 → re-verify → retry with
   the same input, repeated 401, 409, 422, network), **HTTP** error classification and timeouts,
   **mappers** (no POD or preferences in public data), **branding** contrast across light/dark/mid
-  colours and hostile values, **map** zoom maths, **i18n** placeholders and plurals.
+  colours and hostile values, **map** zoom maths, **i18n** placeholders and plurals, **theme**
+  (follow the system, explicit choice, back to the system).
 - **Component tests** through the real routes and providers with an in-memory API: invalid codes
   never call the API, 404 not retried, 503 retried, Retry button, POD absent from cache/DOM until
   verified (also when it arrives on the stream), branding gone while the next tracking loads, the
   preferences form keeping typed text when the token is dropped, a cancelled verification not
-  verifying anyone nor blocking the next one.
+  verifying anyone nor blocking the next one, code suggestions (debounce, keyboard selection,
+  empty state), and the back link (history back vs. start page).
 - **Mock server**: token scoping and expiry, 401/409/422, reschedule effects, simulator.
 
 Also checked manually and with scripted browser runs: all flows at 360 px, keyboard-only use,
