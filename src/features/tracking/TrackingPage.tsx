@@ -15,6 +15,7 @@ import {
   TrackingLoading,
   TrackingNotFound,
 } from './PageStates';
+import { VerificationProvider } from '../verification/VerificationProvider';
 import { TrackingDetails } from './TrackingDetails';
 
 export function TrackingPage() {
@@ -72,7 +73,9 @@ function TrackingScreen({ code }: { code: string }) {
             {t('tracking.staleData')}
           </Alert>
         )}
-        <TrackingDetails tracking={tracking} live={live} />
+        <VerificationProvider code={code}>
+          <TrackingDetails tracking={tracking} live={live} />
+        </VerificationProvider>
       </PageShell>
     </BrandScope>
   );

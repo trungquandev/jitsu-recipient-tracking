@@ -1,6 +1,7 @@
 import { useDriverPosition, type LiveTracking } from '../../data/useLiveTracking';
 import { Card } from '../../ui/Card';
 import { MapSection } from '../map/MapSection';
+import { ManageDelivery } from '../self-service/ManageDelivery';
 import type { Tracking } from '../../domain/tracking';
 import { ProgressSteps } from './ProgressSteps';
 import { StatusHero } from './StatusHero';
@@ -28,6 +29,7 @@ export function TrackingDetails({ tracking, live }: { tracking: Tracking; live: 
         <MapSection tracking={tracking} driverPosition={driverPosition} />
       </div>
       <div className={styles.column}>
+        <ManageDelivery tracking={tracking} />
         <Timeline events={tracking.events} />
         <TrackingFacts tracking={tracking} />
       </div>
