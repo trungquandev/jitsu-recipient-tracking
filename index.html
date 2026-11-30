@@ -34,7 +34,52 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      Static app shell, painted as soon as the HTML and CSS arrive, long before the JS bundle on
+      a slow connection. React replaces it on its first render; it mirrors the real header so
+      nothing moves when that happens.
+    -->
+    <style>
+      .boot-header {
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .boot-header > div {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 16px;
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        color: #111827;
+      }
+    </style>
+    <div id="root">
+      <header class="boot-header">
+        <div>
+          <svg width="78" height="24" viewBox="0 0 78 24" aria-label="Jitsu" role="img">
+            <text
+              x="0"
+              y="19"
+              font-family="system-ui, sans-serif"
+              font-size="21"
+              font-weight="800"
+              fill="currentColor"
+            >
+              Jitsu
+            </text>
+            <path
+              d="M62 6l6 6-6 6"
+              fill="none"
+              stroke="#2fbf71"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </header>
+    </div>
     <noscript>Please enable JavaScript to track your package.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
