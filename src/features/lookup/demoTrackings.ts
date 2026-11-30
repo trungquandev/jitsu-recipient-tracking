@@ -31,7 +31,10 @@ export const DEMO_TRACKINGS: readonly DemoTracking[] = [
     code: 'JT-1003',
     postalCode: '94110',
     status: 'OUT_FOR_DELIVERY',
-    note: { en: 'Driver not visible yet (~20 s)', vi: 'Chưa thấy tài xế (~20 giây)' },
+    note: {
+      en: 'Navy client brand · driver not visible yet (~20 s)',
+      vi: 'Thương hiệu riêng màu xanh navy · chưa thấy tài xế (~20 giây)',
+    },
   },
   {
     code: 'JT-1004',
@@ -43,7 +46,10 @@ export const DEMO_TRACKINGS: readonly DemoTracking[] = [
     code: 'JT-1005',
     postalCode: '94122',
     status: 'DELIVERED',
-    note: { en: 'With proof-of-delivery photo', vi: 'Có ảnh bằng chứng giao hàng' },
+    note: {
+      en: 'Orange client brand · proof-of-delivery photo',
+      vi: 'Thương hiệu riêng màu cam · có ảnh bằng chứng giao hàng',
+    },
   },
   {
     code: 'JT-1006',
@@ -55,7 +61,10 @@ export const DEMO_TRACKINGS: readonly DemoTracking[] = [
     code: 'JT-1007',
     postalCode: '94123',
     status: 'AT_WAREHOUSE',
-    note: { en: 'Reschedule limit reached', vi: 'Đã hết lượt dời lịch' },
+    note: {
+      en: 'Green client brand · reschedule limit reached',
+      vi: 'Thương hiệu riêng màu xanh lá · đã hết lượt dời lịch',
+    },
   },
   {
     code: 'JT-1008',
