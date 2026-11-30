@@ -8,6 +8,9 @@ an embeddable widget, and a mock API that behaves like a bad mobile network.
 requests; scenarios play out in real time and start over once the demo has been idle for a while,
 or right away with `curl -X POST https://jitsu-demo.trungquandev.com/api/__mock/reset`)
 
+**Widget on a client page:** https://jitsu-widget.trungquandev.com/?app=https://jitsu-demo.trungquandev.com
+(a host page with hostile CSS on another domain, embedding two widgets)
+
 **Video walkthrough (mobile screen):** _link to be added_
 
 | Live driver, fixed map                       | Client branding, driver not visible yet                     | Verification                                   | Proof of delivery                                  |
