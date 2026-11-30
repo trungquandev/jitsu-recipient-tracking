@@ -173,10 +173,10 @@ everything" safe:
 - the timeline is append-only and kept newest first;
 - `status` follows the newest event; a late or replayed older event is added to the timeline but
   never moves the status backwards;
-- a snapshot replaces the public data, except events we have already shown that it does not
-  contain yet (it raced behind a stream event): those are kept, with the status they implied.
-  This also protects against a background refetch (window focus, polling) overwriting a newer
-  stream update.
+- a snapshot replaces the public data, unless it is older than what we already show: if our
+  newest event is missing from it, it was taken before that event (it raced a stream update or a
+  mutation response), so we keep what we have. This also stops a background refetch (window
+  focus, polling) from undoing a newer stream update or a reschedule that just succeeded.
 - driver positions are last-write-wins by their own `at` timestamp. They are applied immediately,
   even during a resync, because they are self-contained.
 
@@ -446,7 +446,7 @@ The widget is not a copy: it composes these pieces with its own compact layout (
 
 ## Testing
 
-`npm test` runs 170 tests (Vitest; jsdom for the app, Node for the mock):
+`npm test` runs 174 tests (Vitest; jsdom for the app, Node for the mock):
 
 - **Permissions**: policy table for every status, reschedule limits, no dates, POD availability.
 - **Time zones**: one window seen from 7 zones (UTC−11 to UTC+14), midnight crossing, DST, calendar
@@ -460,11 +460,17 @@ The widget is not a copy: it composes these pieces with its own compact layout (
   colours and hostile values, **map** zoom maths, **i18n** placeholders and plurals.
 - **Component tests** through the real routes and providers with an in-memory API: invalid codes
   never call the API, 404 not retried, 503 retried, Retry button, POD absent from cache/DOM until
-  verified (also when it arrives on the stream), branding gone while the next tracking loads.
+  verified (also when it arrives on the stream), branding gone while the next tracking loads, the
+  preferences form keeping typed text when the token is dropped, a cancelled verification not
+  verifying anyone nor blocking the next one.
 - **Mock server**: token scoping and expiry, 401/409/422, reschedule effects, simulator.
 
 Also checked manually and with scripted browser runs: all flows at 360 px, keyboard-only use,
-axe-core, Lighthouse, and the widget on the hostile host page.
+axe-core, Lighthouse, and the widget on the hostile host page. An independent review pass found
+a handful of race conditions (typed text lost on token expiry, a cancelled verification answering
+late, a stale poll overwriting a reschedule, private data written back after expiry, the
+resync joining an older request, a body read outside the timeout); each is fixed in its own
+commit, with a regression test where it was practical.
 
 ---
 
