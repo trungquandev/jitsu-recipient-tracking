@@ -83,15 +83,26 @@ scenario; `POST http://localhost:8787/__mock/drop-streams` cuts every open strea
 
 ### Other scripts
 
-| Script                              | Purpose                                                                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `npm run dev:demo`                  | Same as `dev`, with a 60 s token lifetime and 15-25 s stream drops, to show expiry and recovery in a short video |
-| `npm test`                          | All unit and component tests (Vitest), app and mock server                                                       |
-| `npm run check`                     | Typecheck + lint + format check + tests (what CI runs, plus the build)                                           |
-| `npm run build` / `npm run preview` | Production build / serve it (the preview server also proxies `/api` to the mock)                                 |
+| Script                                 | Purpose                                                                                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run dev:demo`                     | Same as `dev`, with a 60 s token lifetime and 15-25 s stream drops, to show expiry and recovery in a short video |
+| `npm test`                             | All unit and component tests (Vitest), app and mock server                                                       |
+| `npm run check`                        | Typecheck + lint + format check + tests (what CI runs, plus the build)                                           |
+| `npm run build` / `npm run preview`    | Production build / serve it (the preview server also proxies `/api` to the mock)                                 |
+| `npm run cf:dev` / `npm run cf:deploy` | Run / deploy the Cloudflare version (see below)                                                                  |
 
 Handy for demos: `?lang=vi` switches to Vietnamese, `?tz=America/New_York` overrides the
 recipient's time zone.
+
+### Deploying to Cloudflare
+
+`npm run cf:deploy` builds the app and deploys one Worker (`wrangler.jsonc`) that serves the
+frontend as static assets and runs the mock API in a single Durable Object
+(`mock-server/src/worker.ts`). The mock is stateful (store, simulator timer, open SSE streams),
+which plain Worker isolates are not, so one Durable Object instance holds all of it; the Hono app
+itself is unchanged. Page and API share one origin, so the frontend config stays `/api`.
+`npm run cf:dev` runs the same thing locally. Requires a Cloudflare account (free plan is
+enough) and `npx wrangler login` once.
 
 ### Pointing at the real backend
 
@@ -489,7 +500,7 @@ The widget is not a copy: it composes these pieces with its own compact layout (
 
 ## Testing
 
-`npm test` runs 190 tests (Vitest; jsdom for the app, Node for the mock):
+`npm test` runs 198 tests (Vitest; jsdom for the app, Node for the mock):
 
 - **Permissions**: policy table for every status, reschedule limits, no dates, POD availability.
 - **Time zones**: one window seen from 7 zones (UTC−11 to UTC+14), midnight crossing, DST, calendar
@@ -515,7 +526,11 @@ axe-core, Lighthouse, and the widget on the hostile host page. An independent re
 a handful of race conditions (typed text lost on token expiry, a cancelled verification answering
 late, a stale poll overwriting a reschedule, private data written back after expiry, the
 resync joining an older request, a body read outside the timeout); each is fixed in its own
-commit, with a regression test where it was practical.
+commit, with a regression test where it was practical. Recording the walkthrough (scripted with
+Playwright against the production build and the mock's real failure rate) worked as one more
+end-to-end pass and caught a few more: a transient 503 during a resync surfacing as a page-level
+error, suggestions covering a validation message, and a widget's `data-lang` overwriting the
+visitor's saved language for every other widget on the page.
 
 ---
 
