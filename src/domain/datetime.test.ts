@@ -11,7 +11,7 @@ import {
 } from './datetime';
 
 /** ICU uses thin / narrow no-break spaces; compare on plain spaces. */
-const plain = (s: string) => s.replace(/[   ]/g, ' ');
+const plain = (s: string) => s.replace(/[\u2009\u202f\u00a0]/g, ' ');
 
 const ctx = (timeZone: string, now: string, locale = 'en-US'): DateContext => ({
   timeZone,
