@@ -17,8 +17,12 @@ export interface ThemeEnvironment {
   systemPrefersDark(): boolean;
 }
 
+/** Set only when storage refused the write: the choice then lives for this page only. */
+let unsavedChoice: Theme | null | undefined;
+
 export const browserThemeEnvironment: ThemeEnvironment = {
   getStored: () => {
+    if (unsavedChoice !== undefined) return unsavedChoice;
     try {
       return localStorage.getItem(THEME_STORAGE_KEY);
     } catch {
@@ -29,8 +33,9 @@ export const browserThemeEnvironment: ThemeEnvironment = {
     try {
       if (value) localStorage.setItem(THEME_STORAGE_KEY, value);
       else localStorage.removeItem(THEME_STORAGE_KEY);
+      unsavedChoice = undefined;
     } catch {
-      // storage blocked: the choice lasts for this page only
+      unsavedChoice = value; // storage blocked (privacy settings): remember in memory
     }
   },
   systemPrefersDark: () => globalThis.matchMedia?.(DARK_QUERY).matches ?? false,
@@ -50,8 +55,12 @@ export function toggleTheme(env: ThemeEnvironment): Theme {
   return next;
 }
 
+/** Browser UI colour (mobile address bar), matching the header of each theme. */
+export const THEME_COLORS: Record<Theme, string> = { light: '#ffffff', dark: '#151b24' };
+
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
 }
 
 export function subscribeToSystemTheme(onChange: () => void): () => void {
