@@ -59,6 +59,8 @@
       background: 'transparent',
       'box-shadow': 'none',
       transform: 'none',
+      // Must match the widget document's scheme, or browsers paint an opaque backdrop.
+      'color-scheme': theme === 'dark' ? 'dark' : theme === 'auto' ? 'light dark' : 'light',
       filter: 'none',
       opacity: '1',
       visibility: 'visible',
