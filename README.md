@@ -4,14 +4,43 @@ A mobile-first tracking page for package recipients, with live driver updates ov
 connection, a postal-code check before anything private is shown or changed, client branding,
 an embeddable widget, and a mock API that behaves like a bad mobile network.
 
-**Live demo:** https://jitsu-demo.trungquandev.com (mock API with real latency and ~10% failing
-requests; scenarios play out in real time and start over once the demo has been idle for a while,
-or right away with `curl -X POST https://jitsu-demo.trungquandev.com/api/__mock/reset`)
+| What                           | Link                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| 🎬 **Video walkthrough**       | https://drive.google.com/file/d/1QPAZkgPtfP0izyHUKH-ebj4WSKVRutRd/view (phone screen)  |
+| 🌐 **Live demo**               | https://jitsu-demo.trungquandev.com                                                    |
+| 🧩 **Widget on a client page** | https://jitsu-widget.trungquandev.com/?app=https://jitsu-demo.trungquandev.com         |
+| 💻 **Run it locally**          | `npm install && npm run dev`, then http://localhost:5173 ([Quick start](#quick-start)) |
 
-**Widget on a client page:** https://jitsu-widget.trungquandev.com/?app=https://jitsu-demo.trungquandev.com
-(a host page with hostile CSS on another domain, embedding two widgets)
+### Try it in two minutes
 
-**Video walkthrough (mobile screen):** _link to be added_
+The page is mobile-first: open the links on a phone, or in the browser's device mode. The live
+demo runs the same mock API as local development, so expect real latency, about 10% of reads
+failing and the live stream dropping every 30-60 s. That is on purpose.
+
+1. **Live tracking:** [JT-1004].
+   The driver moves on a fixed map, and the package is delivered about 3 minutes into the
+   scenario, without a reload.
+2. **Private proof of delivery:** [JT-1005].
+   "View delivery photo", then postal code `94122` (try a wrong one first).
+3. **Self-service:** [JT-1002] to change the delivery instructions or the day (postal code
+   `94114`), and [JT-1006] after a failed attempt (`94118`).
+4. **Client branding:** [JT-1003] (navy; the driver shows up about 20 s into the scenario),
+   [JT-1001] (very light yellow) and [JT-1008] (broken branding falls back to Jitsu's look).
+5. **Bad network:** go offline (DevTools, or airplane mode on a phone) and come back. The page
+   says it is offline, then resyncs without missing or repeating an update.
+6. **Theme and language:** the sun/moon toggle and the flag menu (or add `?lang=vi`).
+
+[JT-1004]: https://jitsu-demo.trungquandev.com/track/JT-1004
+[JT-1005]: https://jitsu-demo.trungquandev.com/track/JT-1005
+[JT-1002]: https://jitsu-demo.trungquandev.com/track/JT-1002
+[JT-1006]: https://jitsu-demo.trungquandev.com/track/JT-1006
+[JT-1003]: https://jitsu-demo.trungquandev.com/track/JT-1003
+[JT-1001]: https://jitsu-demo.trungquandev.com/track/JT-1001
+[JT-1008]: https://jitsu-demo.trungquandev.com/track/JT-1008
+
+Every code and postal code is listed under [Sample trackings](#sample-trackings). The scenarios
+play out in real time and start over once the demo has been idle for a while, or right away with
+`curl -X POST https://jitsu-demo.trungquandev.com/api/__mock/reset`.
 
 | Live driver, fixed map                       | Client branding, driver not visible yet                     | Verification                                   | Proof of delivery                                  |
 | -------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
