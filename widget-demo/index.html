@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acme Store · Order #48213 (widget demo host page)</title>
+    <!--
+      A deliberately hostile host stylesheet: global resets, !important rules on generic
+      selectors, odd fonts. The widget must look the same anyway, and must not change this page.
+    -->
+    <style>
+      * {
+        font-family: 'Comic Sans MS', 'Chalkboard SE', cursive !important;
+        color: #6b21a8 !important;
+        box-sizing: content-box !important;
+        letter-spacing: 0.04em;
+      }
+      body {
+        margin: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          #fdf4ff,
+          #fdf4ff 12px,
+          #fae8ff 12px,
+          #fae8ff 24px
+        );
+      }
+      div {
+        padding: 6px;
+        border: 2px dashed #e879f9 !important;
+      }
+      h1,
+      h2 {
+        text-transform: uppercase;
+      }
+      iframe {
+        border: 6px solid red !important;
+        height: 50px !important;
+        width: 120px !important;
+        filter: grayscale(1) !important;
+      }
+      button,
+      a {
+        background: yellow !important;
+      }
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 760px) {
+        .page {
+          grid-template-columns: 1fr 380px;
+        }
+      }
+      .note {
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div>
+        <h1>Acme Store · Order #48213</h1>
+        <p>Thanks for your order! This is a pretend client page with aggressive global CSS.</p>
+        <p class="note">
+          The tracking cards on the right are embedded with one &lt;div&gt; and one &lt;script&gt;
+          each. They keep Jitsu's (or the client's) look and stay live, and this page keeps its own
+          purple Comic Sans style.
+        </p>
+        <h2>Embed code</h2>
+        <pre>
+&lt;div data-jitsu-tracking="JT-1004"&gt;&lt;/div&gt;
+&lt;script async src="APP_ORIGIN/widget.js"&gt;&lt;/script&gt;</pre>
+        <button type="button" onclick="addWidget()">
+          Add another widget dynamically (JT-1001)
+        </button>
+        <div id="late"></div>
+      </div>
+      <div>
+        <h2>Your delivery</h2>
+        <div data-jitsu-tracking="JT-1004"></div>
+        <h2>Another package (branded, Vietnamese)</h2>
+        <div data-jitsu-tracking="JT-1003" data-lang="vi"></div>
+      </div>
+    </div>
+    <script>
+      // The app origin defaults to the Vite dev server; ?app=http://localhost:4173 for preview.
+      var appOrigin = new URLSearchParams(location.search).get('app') || 'http://localhost:5173';
+      document.querySelector('pre').textContent = document
+        .querySelector('pre')
+        .textContent.replace('APP_ORIGIN', appOrigin);
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = appOrigin + '/widget.js';
+      document.body.appendChild(s);
+      function addWidget() {
+        var el = document.createElement('div');
+        el.setAttribute('data-jitsu-tracking', 'JT-1001');
+        document.getElementById('late').appendChild(el);
+        window.JitsuTracking && window.JitsuTracking.mount(el);
+      }
+    </script>
+  </body>
+</html>

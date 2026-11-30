@@ -1,22 +1,28 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { sanitizeLogoUrl } from '../../domain/branding';
 import type { Branding } from '../../domain/tracking';
-import { JitsuLogo } from './JitsuLogo';
+import { JitsuWordmark } from './JitsuWordmark';
 
 /** Client logo, falling back to the sender's name if the image fails, or Jitsu's logo. */
 export function BrandLogo({
   branding,
   senderName,
+  fallback,
 }: {
   branding: Branding | null;
   senderName: string;
+  /** What to show without branding; Jitsu's wordmark by default. */
+  fallback?: ReactNode;
 }) {
   const logoUrl = branding ? sanitizeLogoUrl(branding.logoUrl) : null;
   // Keyed by URL so a failed logo for one client does not hide the next client's logo.
-  return branding ? (
-    <ClientLogo key={logoUrl ?? 'none'} url={logoUrl} name={senderName} />
-  ) : (
-    <JitsuLogo />
+  if (branding) return <ClientLogo key={logoUrl ?? 'none'} url={logoUrl} name={senderName} />;
+  return (
+    fallback ?? (
+      <span role="img" aria-label="Jitsu" style={{ display: 'inline-flex', color: 'var(--text)' }}>
+        <JitsuWordmark />
+      </span>
+    )
   );
 }
 

@@ -7,10 +7,11 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "concurrently -k -n mock,web -c blue,green \"npm:dev:mock\" \"npm:dev:web\"",
+    "dev": "concurrently -k -n mock,web,demo -c blue,green,magenta \"npm:dev:mock\" \"npm:dev:web\" \"npm:dev:widget-demo\"",
+    "dev:demo": "concurrently -k -n mock,web,demo -c blue,green,magenta \"npm:dev:mock -- --demo\" \"npm:dev:web\" \"npm:dev:widget-demo\"",
     "dev:web": "vite",
     "dev:mock": "tsx watch mock-server/src/index.ts",
-    "dev:demo": "concurrently -k -n mock,web -c blue,green \"npm:dev:mock -- --demo\" \"npm:dev:web\"",
+    "dev:widget-demo": "node scripts/serve-widget-demo.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",

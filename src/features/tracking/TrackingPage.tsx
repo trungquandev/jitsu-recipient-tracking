@@ -8,6 +8,7 @@ import { parseTrackingCode } from '../../domain/trackingCode';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Alert } from '../../ui/Alert';
 import { BrandLogo } from '../branding/BrandLogo';
+import { JitsuLogo } from '../branding/JitsuLogo';
 import { BrandScope } from '../branding/BrandScope';
 import {
   InvalidTrackingCode,
@@ -66,7 +67,13 @@ function TrackingScreen({ code }: { code: string }) {
   return (
     <BrandScope branding={tracking.branding}>
       <PageShell
-        brand={<BrandLogo branding={tracking.branding} senderName={tracking.senderName} />}
+        brand={
+          <BrandLogo
+            branding={tracking.branding}
+            senderName={tracking.senderName}
+            fallback={<JitsuLogo />}
+          />
+        }
       >
         {query.isRefetchError && (
           <Alert tone="warning" className="stale-alert">
