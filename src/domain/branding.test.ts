@@ -61,6 +61,9 @@ describe('themeFromBranding', () => {
     for (const background of ['#FFFFFF', LIGHT_INK_BACKGROUND]) {
       expect(contrastRatio(theme.brandInk, background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     }
+    // Muted text keeps 4.5:1 on the tint of each theme (e.g. the selected reschedule day).
+    expect(contrastRatio('#4B5563', theme.brandTint)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio('#9CA3AF', theme.brandTintDark)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     for (const background of ['#0B0F15', '#151B24', DARK_INK_BACKGROUND]) {
       expect(contrastRatio(theme.brandInkDark, background)).toBeGreaterThanOrEqual(
         MIN_TEXT_CONTRAST,

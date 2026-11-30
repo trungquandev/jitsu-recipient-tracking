@@ -116,6 +116,25 @@ export function ensureContrast(color: string, background: string, minRatio: numb
   return toHex(towards);
 }
 
+/** --text-muted of each theme (styles/global.css): the faintest text that sits on a tint. */
+const LIGHT_MUTED_TEXT = '#4B5563';
+const DARK_MUTED_TEXT = '#9CA3AF';
+
+/**
+ * A subtle brand-coloured background (e.g. the selected reschedule day). Starts at `amount`
+ * towards the surface and moves further until the theme's muted text keeps 4.5:1 on it, so a
+ * pale or white brand cannot make the text on it unreadable.
+ */
+function readableTint(brand: string, surface: string, amount: number, text: string): string {
+  const from = parseHexColor(brand)!;
+  const to = parseHexColor(surface)!;
+  for (let step = amount; step < 1; step += 0.02) {
+    const tint = toHex(mix(from, to, step));
+    if (contrastRatio(text, tint) >= MIN_TEXT_CONTRAST) return tint;
+  }
+  return toHex(to);
+}
+
 export function sanitizeLogoUrl(value: unknown): string | null {
   if (typeof value !== 'string' || value.trim() === '') return null;
   try {
@@ -137,8 +156,8 @@ export function themeFromBranding(branding: Branding | null, senderName?: string
     onBrand,
     brandInk: ensureContrast(brand, LIGHT_INK_BACKGROUND, MIN_TEXT_CONTRAST),
     brandInkDark: ensureContrast(brand, DARK_INK_BACKGROUND, MIN_TEXT_CONTRAST),
-    brandTint: toHex(mix(parseHexColor(brand)!, parseHexColor(SURFACE)!, 0.9)),
-    brandTintDark: toHex(mix(parseHexColor(brand)!, parseHexColor(DARK_SURFACE)!, 0.8)),
+    brandTint: readableTint(brand, SURFACE, 0.9, LIGHT_MUTED_TEXT),
+    brandTintDark: readableTint(brand, DARK_SURFACE, 0.8, DARK_MUTED_TEXT),
     logoUrl: branding ? sanitizeLogoUrl(branding.logoUrl) : null,
     senderName: branding ? (senderName ?? null) : null,
     isCustom: branding !== null,
