@@ -1,7 +1,14 @@
 /**
  * Domain model used by the whole UI. The data layer maps API DTOs into these types at the
  * boundary (src/api/mappers.ts), so components never depend on the wire format, and so that
- * private data (proof of delivery) can be dropped before it reaches any cache or component.
+ * private data is split off before it reaches any cache or component.
+ *
+ * Public vs private:
+ * - `Tracking` is what anyone holding the tracking code may see.
+ * - `PrivateDetails` (proof of delivery, delivery preferences) is only fetched with a valid
+ *   verification token and is dropped again when the token expires. The brief only requires
+ *   this for the POD; preferences are treated the same way because delivery instructions
+ *   routinely contain gate or door codes.
  */
 import type { SafePlace, TrackingEventType, TrackingStatus } from '../api/contract';
 
@@ -41,8 +48,8 @@ export interface Preferences {
 }
 
 /**
- * Public tracking data. Deliberately has no proof-of-delivery payload: only a flag saying one
- * exists. The photo, recipient name and time are fetched separately once verified.
+ * Public tracking data. Deliberately has no proof-of-delivery payload (only a flag saying one
+ * exists) and no preferences: see `PrivateDetails`.
  */
 export interface Tracking {
   code: string;
@@ -56,7 +63,6 @@ export interface Tracking {
   destination: LatLng;
   /** Newest first. */
   events: TrackingEvent[];
-  preferences: Preferences;
   rescheduleCount: number;
   /** Calendar dates ("YYYY-MM-DD"), not instants. */
   availableDates: string[];
@@ -67,6 +73,19 @@ export interface ProofOfDelivery {
   photoUrl: string;
   receivedBy: string;
   deliveredAt: string;
+}
+
+/** Only available to a verified recipient. */
+export interface PrivateDetails {
+  preferences: Preferences;
+  proofOfDelivery: ProofOfDelivery | null;
+}
+
+/** A `status` stream event, already stripped of any private payload. */
+export interface StatusUpdate {
+  status: TrackingStatus;
+  event: TrackingEvent;
+  hasProofOfDelivery: boolean;
 }
 
 export interface DriverLocation extends LatLng {
