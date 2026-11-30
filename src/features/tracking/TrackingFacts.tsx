@@ -17,7 +17,7 @@ export function TrackingFacts({ tracking }: { tracking: Tracking }) {
           <dd>{tracking.addressMasked}</dd>
         </div>
         <div>
-          <dt>{t('footer.shippedBy', { sender: '' }).trim()}</dt>
+          <dt>{t('footer.sender')}</dt>
           <dd>{tracking.senderName}</dd>
         </div>
       </dl>

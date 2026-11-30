@@ -1,16 +1,17 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { en, type MessageKey, type Messages } from './en';
+import { vi } from './vi';
 
 /**
  * Minimal, typed i18n. A library (i18next, FormatJS) would add ~15-40 kB to a page whose
  * audience is on weak mobile connections, for features we don't need: dates, times and
  * plurals already come from the platform's Intl APIs.
  */
-export const LOCALES = ['en'] as const;
+export const LOCALES = ['en', 'vi'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-const catalogs: Record<Locale, Messages> = { en };
-const intlLocales: Record<Locale, string> = { en: 'en-US' };
+const catalogs: Record<Locale, Messages> = { en, vi };
+const intlLocales: Record<Locale, string> = { en: 'en-US', vi: 'vi-VN' };
 const STORAGE_KEY = 'jitsu:locale';
 
 type Params = Record<string, string | number>;

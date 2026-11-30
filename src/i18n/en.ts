@@ -200,7 +200,7 @@ export const en = {
   'validation.generic': 'Some details weren’t accepted. Please check them and try again.',
 
   // Footer
-  'footer.shippedBy': 'Shipped by {sender}',
+  'footer.sender': 'Shipped by',
   'footer.trackingCode': 'Tracking code',
   'footer.deliveringTo': 'Delivering to {name}',
   'footer.deliveredBy': 'Delivered by Jitsu',
