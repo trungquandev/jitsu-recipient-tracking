@@ -63,9 +63,14 @@ export function TrackingCodeField({
         const from = current < count ? current : -1;
         return from === -1 ? (step === 1 ? 0 : count - 1) : (from + step + count) % count;
       });
-    } else if (event.key === 'Enter' && showPopup && activeIndex >= 0) {
-      event.preventDefault();
-      pick(suggestions[activeIndex]!);
+    } else if (event.key === 'Enter') {
+      if (showPopup && activeIndex >= 0) {
+        event.preventDefault();
+        pick(suggestions[activeIndex]!);
+      } else {
+        // The form submits what was typed: close the list so it cannot cover the result.
+        setOpen(false);
+      }
     } else if (event.key === 'Escape' && showPopup) {
       event.preventDefault();
       setOpen(false);
@@ -100,11 +105,16 @@ export function TrackingCodeField({
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="go"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={showPopup && suggestions.length > 0}
-        aria-controls={showPopup && suggestions.length > 0 ? listId : undefined}
-        aria-activedescendant={showPopup && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+        {...(appConfig.showDemoCodes
+          ? {
+              role: 'combobox',
+              'aria-autocomplete': 'list' as const,
+              'aria-expanded': showPopup && suggestions.length > 0,
+              'aria-controls': showPopup && suggestions.length > 0 ? listId : undefined,
+              'aria-activedescendant':
+                showPopup && activeIndex >= 0 ? optionId(activeIndex) : undefined,
+            }
+          : {})}
         aria-invalid={invalid}
         aria-describedby={describedBy}
       />

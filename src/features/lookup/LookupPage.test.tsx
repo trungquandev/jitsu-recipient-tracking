@@ -57,6 +57,19 @@ describe('LookupPage', () => {
     expect(screen.queryByRole('option')).toBeNull();
   });
 
+  it('closes the suggestions when Enter submits an invalid code', async () => {
+    const { api } = createFakeApi({});
+    renderApp('/', api);
+    const input = screen.getByRole('combobox', { name: 'Tracking code' });
+    await userEvent.type(input, 'JT1004');
+    await screen.findByRole('option', {}, { timeout: 3000 });
+    await userEvent.keyboard('{Enter}');
+
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('option')).toBeNull();
+  });
+
   it('says so when nothing matches, and Escape closes the list', async () => {
     const { api } = createFakeApi({});
     renderApp('/', api);
@@ -76,6 +89,8 @@ describe('matchDemoTrackings', () => {
     ['jt-100', ['JT-1001', 'JT-1002', 'JT-1003', 'JT-1004', 'JT-1005', 'JT-1006']],
     ['jt1009', ['JT-1009']],
     ['photo', ['JT-1005']],
+    ['light brand', ['JT-1001']],
+    ['jt 1009', ['JT-1009']],
     ['', []],
   ])('%j → %j', (query, codes) => {
     expect(matchDemoTrackings(query).map((d) => d.code)).toEqual(codes);

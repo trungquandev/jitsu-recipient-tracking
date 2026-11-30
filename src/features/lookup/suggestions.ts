@@ -13,18 +13,19 @@ import { DEMO_TRACKINGS, type DemoTracking } from './demoTrackings';
 export const SUGGESTION_DEBOUNCE_MS = 250;
 const MAX_SUGGESTIONS = 6;
 
+/** Cache key / match input: trimmed, single spaces, case-insensitive. */
 function normalize(value: string): string {
-  return value.trim().toUpperCase().replace(/\s+/g, '');
+  return value.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 export function matchDemoTrackings(query: string): DemoTracking[] {
-  const q = normalize(query);
-  if (!q) return [];
-  const compactQuery = q.replace(/-/g, '');
-  const words = query.trim().toLowerCase();
+  const words = normalize(query);
+  if (!words) return [];
+  // Codes match ignoring case, spaces and dashes ("jt 10", "jt-10" and "JT10" all find JT-1001).
+  const compactQuery = words.toUpperCase().replace(/[\s-]/g, '');
   return DEMO_TRACKINGS.filter(
     (demo) =>
-      demo.code.replace(/-/g, '').includes(compactQuery) ||
+      (compactQuery !== '' && demo.code.replace(/-/g, '').includes(compactQuery)) ||
       Object.values(demo.note).some((note) => note.toLowerCase().includes(words)),
   ).slice(0, MAX_SUGGESTIONS);
 }
