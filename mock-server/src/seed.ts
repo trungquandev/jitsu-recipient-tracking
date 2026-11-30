@@ -228,8 +228,7 @@ export function createSeed(ctx: SeedContext): MockRecord[] {
         recipient_first_name: 'Taylor',
         address_masked: '5•• Clement St, San Francisco',
         status: 'FAILED_ATTEMPT',
-        eta_start: at(-22 * HOUR),
-        eta_end: at(-20 * HOUR),
+        ...window(addDays(today, -1), 14),
         driver: null,
         destination: { lat: 37.7827, lng: -122.4646 },
         events: [
