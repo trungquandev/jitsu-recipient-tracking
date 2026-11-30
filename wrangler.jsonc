@@ -11,6 +11,9 @@
     "binding": "ASSETS",
     // /track/JT-1004 opened directly → index.html
     "not_found_handling": "single-page-application",
+    // Serve /embed.html as is: the default redirects it to /embed, one more round trip on every
+    // widget load (the loader in public/widget.js points at /embed.html, as Vite does).
+    "html_handling": "none",
     // only the API runs code; everything else is served straight from the edge cache
     "run_worker_first": ["/api/*"],
   },
