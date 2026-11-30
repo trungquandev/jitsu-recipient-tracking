@@ -4,7 +4,7 @@ import { canShowDriverLocation } from '../domain/policy';
 import type { LatLng, Tracking, TrackingStatus } from '../domain/tracking';
 import { useTrackingApi } from './ApiContext';
 import { DriverPositionStore } from './positionStore';
-import { applyStatusUpdate } from './reconcile';
+import { applyStatusUpdate, mergeSnapshot } from './reconcile';
 import { TrackingStreamSync, type ConnectionState } from './streamSync';
 import { trackingQuery } from './trackingQueries';
 
@@ -48,11 +48,16 @@ export function useLiveTracking(code: string, status: TrackingStatus | undefined
     const sync = new TrackingStreamSync({
       open: (handlers) => api.openStream(code, handlers),
       fetchSnapshot: async () => {
-        // The snapshot must be requested *after* the stream opened. Joining a refetch that was
-        // already in flight (window focus, poll) could miss events from before the open, so
-        // cancel it and send a fresh one. No query-level retries: the sync owns retrying.
+        // The snapshot must be requested *after* the stream opened, so it never joins a refetch
+        // already in flight (window focus, poll); that one is cancelled so it cannot land later.
+        // It goes to the API directly rather than through the query: a failed resync is the
+        // sync's business (it reconnects with backoff) and must not flip the page into its
+        // "couldn't refresh" state, while a successful one is merged into the cache as usual.
         await queryClient.cancelQueries({ queryKey: options.queryKey });
-        return queryClient.fetchQuery({ ...options, staleTime: 0, retry: false });
+        const snapshot = await api.getTracking(code);
+        return queryClient.setQueryData<Tracking>(options.queryKey, (old) =>
+          mergeSnapshot(old, snapshot),
+        )!;
       },
       applyStatusUpdate: (update) => {
         const before = current()?.status;
