@@ -12,4 +12,6 @@ export const appConfig = {
   requestTimeoutMs: 15_000,
   /** How often non-live trackings are re-polled (the stream covers OUT_FOR_DELIVERY). */
   pollIntervalMs: 30_000,
+  /** Lists the mock's sample trackings on the start page (set to "false" for production). */
+  showDemoCodes: import.meta.env.VITE_SHOW_DEMO_CODES !== 'false',
 } as const;

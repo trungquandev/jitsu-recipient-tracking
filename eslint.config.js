@@ -25,6 +25,11 @@ export default tseslint.config(
     },
   },
   {
+    // Context modules export a provider and its hook together, by design.
+    files: ['src/**/*Provider.tsx', 'src/**/*Context.tsx', 'src/features/a11y/LiveAnnouncer.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['mock-server/**/*.ts', 'scripts/**/*.{js,mjs,ts}', '*.config.{js,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
