@@ -25,31 +25,40 @@ export interface MockConfig {
   assetBaseUrl: string;
 }
 
-function numberFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
+export type EnvVars = Record<string, string | undefined>;
+
+function numberFrom(vars: EnvVars, name: string, fallback: number): number {
+  const raw = vars[name];
   if (raw === undefined || raw === '') return fallback;
   const value = Number(raw);
   if (!Number.isFinite(value)) throw new Error(`${name} must be a number, got "${raw}"`);
   return value;
 }
 
+/**
+ * Builds the config from environment-like variables. Shared by the Node server (process.env)
+ * and the Cloudflare Worker (bindings from wrangler.jsonc), so both behave identically.
+ */
+export function configFromVars(vars: EnvVars, { demo = false } = {}): MockConfig {
+  return {
+    port: numberFrom(vars, 'MOCK_PORT', 8787),
+    latencyMinMs: numberFrom(vars, 'MOCK_LATENCY_MIN_MS', 200),
+    latencyMaxMs: numberFrom(vars, 'MOCK_LATENCY_MAX_MS', 1000),
+    getFailureRate: numberFrom(vars, 'MOCK_GET_FAILURE_RATE', 0.1),
+    streamDropMinMs: numberFrom(vars, 'MOCK_STREAM_DROP_MIN_S', demo ? 15 : 30) * 1000,
+    streamDropMaxMs: numberFrom(vars, 'MOCK_STREAM_DROP_MAX_S', demo ? 25 : 60) * 1000,
+    streamHeartbeatMs: 15_000,
+    tokenTtlMs: numberFrom(vars, 'MOCK_TOKEN_TTL_S', demo ? 60 : 15 * 60) * 1000,
+    simulationSpeed: numberFrom(vars, 'MOCK_SPEED', 1),
+    simulationTickMs: 1000,
+    timeZone: vars.MOCK_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    assetBaseUrl: vars.MOCK_ASSET_BASE_URL ?? '/api',
+  };
+}
+
 export function loadConfig(argv: string[] = process.argv): MockConfig {
   // `--demo` compresses the timings that are too slow to show in a short video.
-  const demo = argv.includes('--demo');
-  return {
-    port: numberFromEnv('MOCK_PORT', 8787),
-    latencyMinMs: numberFromEnv('MOCK_LATENCY_MIN_MS', 200),
-    latencyMaxMs: numberFromEnv('MOCK_LATENCY_MAX_MS', 1000),
-    getFailureRate: numberFromEnv('MOCK_GET_FAILURE_RATE', 0.1),
-    streamDropMinMs: numberFromEnv('MOCK_STREAM_DROP_MIN_S', demo ? 15 : 30) * 1000,
-    streamDropMaxMs: numberFromEnv('MOCK_STREAM_DROP_MAX_S', demo ? 25 : 60) * 1000,
-    streamHeartbeatMs: 15_000,
-    tokenTtlMs: numberFromEnv('MOCK_TOKEN_TTL_S', demo ? 60 : 15 * 60) * 1000,
-    simulationSpeed: numberFromEnv('MOCK_SPEED', 1),
-    simulationTickMs: 1000,
-    timeZone: process.env.MOCK_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
-    assetBaseUrl: process.env.MOCK_ASSET_BASE_URL ?? '/api',
-  };
+  return configFromVars(process.env, { demo: argv.includes('--demo') });
 }
 
 /** Deterministic, no-chaos config for tests. */

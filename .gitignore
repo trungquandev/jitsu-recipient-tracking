@@ -8,3 +8,5 @@ coverage
 .env.*.local
 .vite
 lighthouse-*.html
+.wrangler
+.dev.vars

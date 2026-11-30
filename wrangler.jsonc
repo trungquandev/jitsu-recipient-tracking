@@ -1,0 +1,25 @@
+// Cloudflare deployment: frontend (static assets from ./dist) + mock API (Durable Object).
+// `npm run cf:dev` runs it locally, `npm run cf:deploy` deploys it (see README).
+{
+  "name": "jitsu-recipient-tracking",
+  "main": "mock-server/src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  // node:crypto (randomUUID / randomBytes) used by the mock
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /track/JT-1004 opened directly → index.html
+    "not_found_handling": "single-page-application",
+    // only the API runs code; everything else is served straight from the edge cache
+    "run_worker_first": ["/api/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "MOCK", "class_name": "MockApi" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MockApi"] }],
+  "vars": {
+    // Zone the mock pretends the addresses are in (demo windows read naturally for reviewers).
+    "MOCK_TIMEZONE": "Asia/Ho_Chi_Minh",
+  },
+}
