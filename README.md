@@ -489,7 +489,7 @@ The widget is not a copy: it composes these pieces with its own compact layout (
 
 ## Testing
 
-`npm test` runs 187 tests (Vitest; jsdom for the app, Node for the mock):
+`npm test` runs 190 tests (Vitest; jsdom for the app, Node for the mock):
 
 - **Permissions**: policy table for every status, reschedule limits, no dates, POD availability.
 - **Time zones**: one window seen from 7 zones (UTC−11 to UTC+14), midnight crossing, DST, calendar
