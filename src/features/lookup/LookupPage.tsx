@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { DemoTrackingList } from './DemoTrackingList';
 import styles from './LookupPage.module.css';
+import { TrackingCodeField } from './TrackingCodeField';
 
 export function LookupPage() {
   const { t } = useI18n();
@@ -21,6 +22,10 @@ export function LookupPage() {
   const hintId = useId();
   const errorId = useId();
 
+  function open(code: string) {
+    navigate(`/track/${code}`, { state: FROM_LOOKUP });
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     // Validate locally first: no request for something that can't be a tracking code.
@@ -30,7 +35,7 @@ export function LookupPage() {
       inputRef.current?.focus();
       return;
     }
-    navigate(`/track/${result.code}`, { state: FROM_LOOKUP });
+    open(result.code);
   }
 
   return (
@@ -43,23 +48,20 @@ export function LookupPage() {
             <label htmlFor={inputId} className={styles.label}>
               {t('lookup.label')}
             </label>
-            <input
-              ref={inputRef}
+            <TrackingCodeField
               id={inputId}
-              className={`control ${styles.input}`}
+              inputRef={inputRef}
               value={value}
-              onChange={(event) => {
-                setValue(event.target.value);
+              onChange={(next) => {
+                setValue(next);
                 if (error) setError(null);
               }}
-              placeholder="JT-1004"
-              autoComplete="off"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              aria-invalid={error !== null}
-              aria-describedby={error ? `${errorId} ${hintId}` : hintId}
+              onPick={(code) => {
+                setValue(code);
+                open(code);
+              }}
+              invalid={error !== null}
+              describedBy={error ? `${errorId} ${hintId}` : hintId}
             />
             <p id={hintId} className={styles.hint}>
               {t('lookup.hint')}

@@ -24,6 +24,11 @@ export const en = {
   'lookup.demoNote':
     'Sample data from the mock API, with the status each scenario starts in. Postal codes are for the verification step.',
   'lookup.postalCode': 'postal code {code}',
+  'lookup.suggestions.label': 'Suggested tracking codes',
+  'lookup.suggestions.loading': 'Searching…',
+  'lookup.suggestions.empty': 'No matching demo tracking.',
+  'lookup.suggestions.count_one': '{count} suggestion. Use the up and down arrows to choose.',
+  'lookup.suggestions.count_other': '{count} suggestions. Use the up and down arrows to choose.',
 
   // Page states
   'tracking.loading': 'Loading your tracking…',

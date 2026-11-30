@@ -20,6 +20,11 @@ export const vi: Messages = {
   'lookup.demoNote':
     'Dữ liệu mẫu từ mock API, kèm trạng thái lúc kịch bản bắt đầu. Mã bưu chính dùng cho bước xác nhận.',
   'lookup.postalCode': 'mã bưu chính {code}',
+  'lookup.suggestions.label': 'Mã vận đơn gợi ý',
+  'lookup.suggestions.loading': 'Đang tìm…',
+  'lookup.suggestions.empty': 'Không có đơn mẫu phù hợp.',
+  'lookup.suggestions.count_one': '{count} gợi ý. Dùng phím mũi tên lên xuống để chọn.',
+  'lookup.suggestions.count_other': '{count} gợi ý. Dùng phím mũi tên lên xuống để chọn.',
 
   'tracking.loading': 'Đang tải thông tin đơn hàng…',
   'tracking.slow': 'Kết nối đang chậm. Đang thử lại…',
