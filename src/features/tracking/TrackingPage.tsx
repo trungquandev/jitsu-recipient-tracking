@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useLocation, useParams } from 'react-router';
 import { isApiError } from '../../api/errors';
 import { PageShell } from '../../app/PageShell';
 import { useLiveTracking } from '../../data/useLiveTracking';
@@ -17,20 +17,25 @@ import {
   TrackingNotFound,
 } from './PageStates';
 import { VerificationProvider } from '../verification/VerificationProvider';
+import { BackLink } from './BackLink';
 import { TrackingDetails } from './TrackingDetails';
 
 export function TrackingPage() {
   const { code: raw = '' } = useParams();
+  const location = useLocation();
   const parsed = parseTrackingCode(raw);
   if (!parsed.ok) {
     return (
       <PageShell>
+        <BackLink />
         <InvalidTrackingCode value={raw} />
       </PageShell>
     );
   }
   // Canonical URL (upper case) so shared links and the cache key are always the same.
-  if (parsed.code !== raw) return <Navigate replace to={`/track/${parsed.code}`} />;
+  if (parsed.code !== raw) {
+    return <Navigate replace to={`/track/${parsed.code}`} state={location.state} />;
+  }
   // Keyed by code: forms, live connection and position store start fresh for each tracking.
   return <TrackingScreen key={parsed.code} code={parsed.code} />;
 }
@@ -55,7 +60,12 @@ function TrackingScreen({ code }: { code: string }) {
     } else {
       content = <TrackingLoading retrying={query.failureCount > 0} />;
     }
-    return <PageShell>{content}</PageShell>;
+    return (
+      <PageShell>
+        <BackLink />
+        {content}
+      </PageShell>
+    );
   }
 
   return (
@@ -69,6 +79,7 @@ function TrackingScreen({ code }: { code: string }) {
           />
         }
       >
+        <BackLink />
         {query.isRefetchError && <Alert tone="warning">{t('tracking.staleData')}</Alert>}
         <VerificationProvider code={code}>
           <TrackingDetails tracking={tracking} live={live} />

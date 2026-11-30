@@ -192,3 +192,26 @@ describe('branding', () => {
     expect(brandedWrapper()?.style.getPropertyValue('--brand')).toBe('#0B5D3B');
   });
 });
+
+describe('back link', () => {
+  const atWarehouse = makeTrackingDto({ status: 'AT_WAREHOUSE', driver: null });
+
+  it('goes back in history when the page was opened from the start page', async () => {
+    const { api } = createFakeApi({ 'JT-1004': atWarehouse });
+    const { router } = renderApp('/', api);
+    await userEvent.type(screen.getByLabelText('Tracking code'), 'JT-1004{Enter}');
+    await screen.findByRole('heading', { level: 1, name: /^Arriving/ });
+    await userEvent.click(screen.getByRole('link', { name: 'Back' }));
+    expect(router.state.location.pathname).toBe('/');
+    expect(router.state.historyAction).toBe('POP');
+  });
+
+  it('goes to the start page (not out of the app) when opened directly', async () => {
+    const { api } = createFakeApi({ 'JT-1004': atWarehouse });
+    const { router } = renderApp('/track/JT-1004', api);
+    await screen.findByRole('heading', { level: 1, name: /^Arriving/ });
+    await userEvent.click(screen.getByRole('link', { name: 'Back' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(router.state.historyAction).toBe('PUSH');
+  });
+});

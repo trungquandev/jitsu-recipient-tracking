@@ -4,6 +4,7 @@ import type { Messages } from './en';
 export const vi: Messages = {
   'app.skipToContent': 'Chuyển đến nội dung chính',
   'app.homeLink': 'Theo dõi đơn hàng Jitsu',
+  'nav.back': 'Quay lại',
   'lang.label': 'Ngôn ngữ',
   'theme.dark': 'Chế độ tối',
 

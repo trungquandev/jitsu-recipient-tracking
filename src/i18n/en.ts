@@ -7,6 +7,7 @@
 export const en = {
   'app.skipToContent': 'Skip to main content',
   'app.homeLink': 'Jitsu package tracking',
+  'nav.back': 'Back',
   'lang.label': 'Language',
   'theme.dark': 'Dark mode',
 

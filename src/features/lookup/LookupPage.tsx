@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { FROM_LOOKUP } from '../../app/navigation';
 import { PageShell } from '../../app/PageShell';
 import { appConfig } from '../../config';
 import { parseTrackingCode } from '../../domain/trackingCode';
@@ -29,7 +30,7 @@ export function LookupPage() {
       inputRef.current?.focus();
       return;
     }
-    navigate(`/track/${result.code}`);
+    navigate(`/track/${result.code}`, { state: FROM_LOOKUP });
   }
 
   return (
@@ -80,8 +81,10 @@ export function LookupPage() {
             <ul className={styles.demoList}>
               {DEMO_TRACKINGS.map((demo) => (
                 <li key={demo.code}>
-                  <Link to={`/track/${demo.code}`}>{demo.code}</Link> ({demo.postalCode}) ·{' '}
-                  {demo.label}
+                  <Link to={`/track/${demo.code}`} state={FROM_LOOKUP}>
+                    {demo.code}
+                  </Link>{' '}
+                  ({demo.postalCode}) · {demo.label}
                 </li>
               ))}
             </ul>
