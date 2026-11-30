@@ -48,12 +48,17 @@
         margin: 0 auto;
         display: grid;
         gap: 16px;
-        grid-template-columns: 1fr;
+        /* minmax(0, …): long content (the embed code) must not widen the column on phones */
+        grid-template-columns: minmax(0, 1fr);
       }
       @media (min-width: 760px) {
         .page {
-          grid-template-columns: 1fr 380px;
+          grid-template-columns: minmax(0, 1fr) 380px;
         }
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
       .note {
         font-size: 14px;
