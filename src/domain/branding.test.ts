@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import {
+  contrastRatio,
+  DEFAULT_THEME,
+  JITSU_BRAND_COLOR,
+  MIN_TEXT_CONTRAST,
+  parseHexColor,
+  themeFromBranding,
+} from './branding';
+
+const brand = (primaryColor: string, logoUrl = 'https://cdn.example/logo.svg') => ({
+  primaryColor,
+  logoUrl,
+});
+
+describe('parseHexColor', () => {
+  it.each(['#fff', '#FFFFFF', ' #0b1f3a '])('accepts %j', (value) => {
+    expect(parseHexColor(value)).not.toBeNull();
+  });
+
+  it.each([
+    'red',
+    'rgb(0,0,0)',
+    '#ggg',
+    '#12345',
+    'red; background: url(https://evil.example/x)',
+    'var(--x)',
+    '',
+    null,
+    42,
+  ])('rejects %j', (value) => {
+    expect(parseHexColor(value)).toBeNull();
+  });
+});
+
+describe('themeFromBranding', () => {
+  it('uses the Jitsu look without branding', () => {
+    expect(themeFromBranding(null)).toEqual(DEFAULT_THEME);
+    expect(DEFAULT_THEME.brand).toBe(JITSU_BRAND_COLOR);
+    expect(DEFAULT_THEME.isCustom).toBe(false);
+  });
+
+  it('falls back to the Jitsu colour for malformed or hostile values', () => {
+    const theme = themeFromBranding(brand('red; background: url(https://evil.example/x)'));
+    expect(theme.brand).toBe(JITSU_BRAND_COLOR);
+    expect(theme.isCustom).toBe(true);
+  });
+
+  it.each([
+    ['very light', '#FFE14D'],
+    ['white', '#FFFFFF'],
+    ['very dark', '#0B1F3A'],
+    ['black', '#000000'],
+    ['mid tone', '#E4572E'],
+    ['mid grey', '#777777'],
+  ])('keeps text readable on a %s brand colour (%s)', (_label, color) => {
+    const theme = themeFromBranding(brand(color));
+    expect(contrastRatio(theme.brand, theme.onBrand)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(theme.brandInk, '#FFFFFF')).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  it('picks dark text on light colours and light text on dark ones', () => {
+    expect(themeFromBranding(brand('#FFE14D')).onBrand).toBe('#111827');
+    expect(themeFromBranding(brand('#0B1F3A')).onBrand).toBe('#FFFFFF');
+  });
+
+  it('only accepts http(s) logo URLs', () => {
+    expect(themeFromBranding(brand('#000', 'javascript:alert(1)')).logoUrl).toBeNull();
+    expect(themeFromBranding(brand('#000', '/api/assets/logos/a.svg')).logoUrl).toMatch(
+      /^http:\/\/localhost(:\d+)?\/api\/assets\/logos\/a\.svg$/,
+    );
+  });
+});

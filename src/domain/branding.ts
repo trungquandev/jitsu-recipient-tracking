@@ -1,0 +1,143 @@
+/**
+ * Turns client branding (external, untrusted data) into a safe, readable theme.
+ *
+ * - Only plain hex colours are accepted. Anything else (named colours, `url(...)`, injected
+ *   declarations) falls back to Jitsu's colour, so branding can never inject CSS.
+ * - Text on the brand colour is black or white, whichever has the higher WCAG contrast. For
+ *   mid-tones where neither reaches 4.5:1, the fill itself is nudged darker/lighter.
+ * - When the brand colour is used *as* text or a thin accent on the white page (links, the
+ *   progress bar), it is darkened or lightened until it reaches 4.5:1, so a client sending a
+ *   pale yellow still gets readable links.
+ */
+import type { Branding } from './tracking';
+
+export interface Theme {
+  /** Brand fill colour (buttons, header band). */
+  brand: string;
+  /** Text/icon colour on top of `brand`. */
+  onBrand: string;
+  /** Brand colour adjusted to be readable as text on the white surface. */
+  brandInk: string;
+  /** Very light tint of the brand for subtle backgrounds. */
+  brandTint: string;
+  logoUrl: string | null;
+  senderName: string | null;
+  isCustom: boolean;
+}
+
+interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+
+export const JITSU_BRAND_COLOR = '#0B5D3B';
+const SURFACE = '#FFFFFF';
+const DARK_TEXT = '#111827';
+const LIGHT_TEXT = '#FFFFFF';
+/** WCAG AA for normal text. */
+export const MIN_TEXT_CONTRAST = 4.5;
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+export function parseHexColor(value: unknown): Rgb | null {
+  if (typeof value !== 'string') return null;
+  const match = HEX.exec(value.trim());
+  if (!match) return null;
+  let hex = match[1]!;
+  if (hex.length === 3) hex = [...hex].map((c) => c + c).join('');
+  const n = Number.parseInt(hex, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function toHex({ r, g, b }: Rgb): string {
+  return `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
+
+/** WCAG 2.x relative luminance. */
+export function relativeLuminance({ r, g, b }: Rgb): number {
+  const channel = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(parseHexColor(a)!);
+  const lb = relativeLuminance(parseHexColor(b)!);
+  const [hi, lo] = la > lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Black-ish or white text, whichever reads better on `background`. */
+export function readableTextOn(background: string): string {
+  return contrastRatio(background, DARK_TEXT) >= contrastRatio(background, LIGHT_TEXT)
+    ? DARK_TEXT
+    : LIGHT_TEXT;
+}
+
+function mix(a: Rgb, b: Rgb, amount: number): Rgb {
+  return {
+    r: a.r + (b.r - a.r) * amount,
+    g: a.g + (b.g - a.g) * amount,
+    b: a.b + (b.b - a.b) * amount,
+  };
+}
+
+/**
+ * Shifts `color` towards black (or white, on dark backgrounds) in small steps until it reaches
+ * `minRatio` against `background`. Keeps the hue recognisable while guaranteeing legibility.
+ */
+export function ensureContrast(color: string, background: string, minRatio: number): string {
+  const base = parseHexColor(color)!;
+  if (contrastRatio(color, background) >= minRatio) return toHex(base);
+  const towards =
+    relativeLuminance(parseHexColor(background)!) > 0.5
+      ? { r: 0, g: 0, b: 0 }
+      : { r: 255, g: 255, b: 255 };
+  for (let step = 1; step <= 20; step++) {
+    const candidate = toHex(mix(base, towards, step / 20));
+    if (contrastRatio(candidate, background) >= minRatio) return candidate;
+  }
+  return toHex(towards);
+}
+
+export function sanitizeLogoUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  try {
+    const url = new URL(value, globalThis.location?.origin ?? 'http://localhost');
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export function themeFromBranding(branding: Branding | null, senderName?: string): Theme {
+  const parsed = branding ? parseHexColor(branding.primaryColor) : null;
+  const requested = parsed ? toHex(parsed) : JITSU_BRAND_COLOR;
+  const onBrand = readableTextOn(requested);
+  // Mid-tones (e.g. #777) reach 4.5:1 with neither black nor white text; nudge the fill.
+  const brand = ensureContrast(requested, onBrand, MIN_TEXT_CONTRAST);
+  return {
+    brand,
+    onBrand,
+    brandInk: ensureContrast(brand, SURFACE, MIN_TEXT_CONTRAST),
+    brandTint: toHex(mix(parseHexColor(brand)!, parseHexColor(SURFACE)!, 0.9)),
+    logoUrl: branding ? sanitizeLogoUrl(branding.logoUrl) : null,
+    senderName: branding ? (senderName ?? null) : null,
+    isCustom: branding !== null,
+  };
+}
+
+export const DEFAULT_THEME: Theme = themeFromBranding(null);
+
+/** CSS custom properties for a theme, applied on a wrapping element (never on :root). */
+export function themeToCssVars(theme: Theme): Record<string, string> {
+  return {
+    '--brand': theme.brand,
+    '--on-brand': theme.onBrand,
+    '--brand-ink': theme.brandInk,
+    '--brand-tint': theme.brandTint,
+  };
+}
