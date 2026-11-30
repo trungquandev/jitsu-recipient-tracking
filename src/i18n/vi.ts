@@ -17,6 +17,9 @@ export const vi: Messages = {
   'lookup.error.INVALID_FORMAT':
     'Mã vận đơn bắt đầu bằng “JT-” và theo sau là các chữ số, ví dụ JT-1004.',
   'lookup.demoCodes': 'Đơn hàng mẫu',
+  'lookup.demoNote':
+    'Dữ liệu mẫu từ mock API, kèm trạng thái lúc kịch bản bắt đầu. Mã bưu chính dùng cho bước xác nhận.',
+  'lookup.postalCode': 'mã bưu chính {code}',
 
   'tracking.loading': 'Đang tải thông tin đơn hàng…',
   'tracking.slow': 'Kết nối đang chậm. Đang thử lại…',

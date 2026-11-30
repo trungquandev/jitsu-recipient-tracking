@@ -21,6 +21,9 @@ export const en = {
   'lookup.error.INVALID_FORMAT':
     'Tracking codes start with “JT-” followed by numbers, for example JT-1004.',
   'lookup.demoCodes': 'Demo trackings',
+  'lookup.demoNote':
+    'Sample data from the mock API, with the status each scenario starts in. Postal codes are for the verification step.',
+  'lookup.postalCode': 'postal code {code}',
 
   // Page states
   'tracking.loading': 'Loading your tracking…',

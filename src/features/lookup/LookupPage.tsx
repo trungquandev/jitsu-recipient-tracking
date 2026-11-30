@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { FROM_LOOKUP } from '../../app/navigation';
 import { PageShell } from '../../app/PageShell';
 import { appConfig } from '../../config';
@@ -7,7 +7,7 @@ import { parseTrackingCode } from '../../domain/trackingCode';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
-import { DEMO_TRACKINGS } from './demoTrackings';
+import { DemoTrackingList } from './DemoTrackingList';
 import styles from './LookupPage.module.css';
 
 export function LookupPage() {
@@ -75,21 +75,7 @@ export function LookupPage() {
           </form>
         </Card>
 
-        {appConfig.showDemoCodes && (
-          <Card title={t('lookup.demoCodes')} headingLevel={2}>
-            <p className={styles.demoNote}>Mock API sample data · postal code in brackets</p>
-            <ul className={styles.demoList}>
-              {DEMO_TRACKINGS.map((demo) => (
-                <li key={demo.code}>
-                  <Link to={`/track/${demo.code}`} state={FROM_LOOKUP}>
-                    {demo.code}
-                  </Link>{' '}
-                  ({demo.postalCode}) · {demo.label}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+        {appConfig.showDemoCodes && <DemoTrackingList />}
       </div>
     </PageShell>
   );

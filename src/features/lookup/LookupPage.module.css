@@ -40,16 +40,59 @@
   color: var(--danger);
   font-weight: 600;
 }
+/* ---------------------------------------------------------------- demo trackings */
+.demoNote {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+}
 .demoList {
   display: grid;
-  gap: var(--space-1);
-  font-size: 0.9375rem;
+  gap: var(--space-2);
 }
-.demoList a {
-  font-weight: 600;
+.demoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
 }
-.demoNote {
-  font-size: 0.8125rem;
+.demoRow:hover {
+  border-color: var(--border-strong);
+  background: var(--page);
+}
+.demoMain {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.demoTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.demoCode {
+  font-weight: 700;
+  color: var(--brand-ink);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.demoMeta {
+  font-size: 0.875rem;
   color: var(--text-muted);
-  margin-bottom: var(--space-2);
+}
+.demoChevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
 }
