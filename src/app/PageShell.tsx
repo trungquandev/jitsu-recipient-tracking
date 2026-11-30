@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { LanguageSwitcher } from '../features/branding/LanguageSwitcher';
 import { JitsuLogo } from '../features/branding/JitsuLogo';
+import { HeaderActions } from '../features/header/HeaderActions';
 import { useI18n } from '../i18n/I18nProvider';
 import { Alert } from '../ui/Alert';
 import { useOnlineStatus } from '../ui/useOnlineStatus';
@@ -26,7 +26,7 @@ export function PageShell({
       <header className={styles.header}>
         <div className={styles.headerInner}>
           {brand ?? <JitsuLogo />}
-          <LanguageSwitcher />
+          <HeaderActions />
         </div>
       </header>
       <main id="main" tabIndex={-1} className={styles.main}>

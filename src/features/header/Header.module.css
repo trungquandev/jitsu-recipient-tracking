@@ -1,0 +1,114 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Shared look of the two header controls */
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.control:hover {
+  border-color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------- theme toggle */
+.iconButton {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+}
+.iconButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------- language menu */
+.language {
+  position: relative;
+}
+.trigger {
+  padding: 0 10px 0 12px;
+}
+.flag {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+}
+.flag svg {
+  width: 100%;
+  height: 100%;
+}
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  color: var(--text-muted);
+  transition: transform 150ms ease;
+}
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 190px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+.menu:focus {
+  outline: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.optionActive {
+  background: var(--page);
+}
+.menu:focus-visible .optionActive {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.optionLabel {
+  flex: 1;
+}
+.check {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-ink);
+}
+
+@media (max-width: 359px) {
+  .triggerLabel {
+    display: none;
+  }
+}

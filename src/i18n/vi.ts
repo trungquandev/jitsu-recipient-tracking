@@ -5,6 +5,7 @@ export const vi: Messages = {
   'app.skipToContent': 'Chuyển đến nội dung chính',
   'app.homeLink': 'Theo dõi đơn hàng Jitsu',
   'lang.label': 'Ngôn ngữ',
+  'theme.dark': 'Chế độ tối',
 
   'lookup.title': 'Theo dõi đơn hàng',
   'lookup.intro': 'Nhập mã vận đơn trong tin nhắn bạn nhận được.',

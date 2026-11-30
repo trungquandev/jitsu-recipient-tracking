@@ -8,6 +8,7 @@ export const en = {
   'app.skipToContent': 'Skip to main content',
   'app.homeLink': 'Jitsu package tracking',
   'lang.label': 'Language',
+  'theme.dark': 'Dark mode',
 
   // Lookup
   'lookup.title': 'Track your package',
