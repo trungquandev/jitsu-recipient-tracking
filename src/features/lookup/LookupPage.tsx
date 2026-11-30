@@ -45,7 +45,7 @@ export function LookupPage() {
             <input
               ref={inputRef}
               id={inputId}
-              className={styles.input}
+              className={`control ${styles.input}`}
               value={value}
               onChange={(event) => {
                 setValue(event.target.value);

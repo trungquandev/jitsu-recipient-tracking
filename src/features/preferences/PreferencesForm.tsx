@@ -131,7 +131,7 @@ export function PreferencesForm({
         <textarea
           ref={instructionsRef}
           id={ids.instructions}
-          className={styles.textarea}
+          className={`control ${styles.textarea}`}
           value={instructions}
           onChange={(event) => {
             setInstructions(event.target.value);
@@ -174,7 +174,7 @@ export function PreferencesForm({
         <select
           ref={safePlaceRef}
           id={ids.safePlace}
-          className={styles.select}
+          className="control"
           value={safePlace}
           onChange={(event) => setSafePlace(event.target.value as SafePlace)}
           aria-invalid={!!errors.safe_place}

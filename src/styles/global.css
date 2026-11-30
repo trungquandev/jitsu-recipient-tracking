@@ -5,9 +5,13 @@
   --text: #111827;
   --text-muted: #4b5563;
   --border: #e5e7eb;
+  --border-strong: #d1d5db;
   --surface: #ffffff;
   --page: #f3f4f6;
-  --focus: #1d4ed8;
+  --focus: #2563eb;
+  --focus-ring: rgb(37 99 235 / 22%);
+  --danger-ring: rgb(185 28 28 / 18%);
+  --placeholder: #6b7280;
   --success: #166534;
   --success-bg: #dcfce7;
   --warning: #92400e;
@@ -24,6 +28,7 @@
 
   --radius: 12px;
   --radius-sm: 8px;
+  --radius-control: 10px;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 10%);
   --space-1: 4px;
   --space-2: 8px;
@@ -91,8 +96,51 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Text inputs, textareas and selects: one thin border, a soft ring on focus. */
+.control {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+textarea.control {
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.5;
+}
+.control::placeholder {
+  color: var(--placeholder);
+}
+.control:hover {
+  border-color: var(--text-muted);
+}
+.control:focus,
+.control:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.control[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--danger-ring);
+}
+/* Forced-colors (Windows high contrast): box-shadow disappears, keep a real outline. */
+@media (forced-colors: active) {
+  .control:focus {
+    outline: 2px solid CanvasText;
+  }
 }
 
 .visually-hidden {

@@ -110,7 +110,7 @@ export function VerifyDialog({
           <input
             ref={inputRef}
             id={`${titleId}-postal`}
-            className={styles.input}
+            className={`control ${styles.input}`}
             value={postalCode}
             onChange={(event) => {
               setPostalCode(event.target.value);
