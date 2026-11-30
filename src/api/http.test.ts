@@ -97,6 +97,24 @@ describe('createHttpClient', () => {
     expect((await pending).kind).toBe('timeout');
   });
 
+  it('times out when the headers arrive but the body stalls', async () => {
+    vi.useFakeTimers();
+    const stalledBody: typeof fetch = async (_url, init) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () =>
+              controller.error(new DOMException('', 'AbortError')),
+            );
+          },
+        }),
+        { status: 200 },
+      );
+    const pending = failure(clientWith(stalledBody, 5000).request('/x'));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect((await pending).kind).toBe('timeout');
+  });
+
   it('distinguishes cancellation by the caller', async () => {
     const controller = new AbortController();
     const hanging: typeof fetch = (_url, init) =>

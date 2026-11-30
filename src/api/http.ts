@@ -47,41 +47,52 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
     if (early)
       controller.signal.addEventListener('abort', () => early.controller.abort(), { once: true });
 
-    let response: Response;
+    // The timeout covers the whole exchange, body included: on a weak network the headers can
+    // arrive and the body stall.
     try {
-      response = early
-        ? await early.response
-        : await doFetch(url(path), {
-            method,
-            signal: controller.signal,
-            headers: {
-              Accept: 'application/json',
-              ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            body: body !== undefined ? JSON.stringify(body) : undefined,
-          });
-    } catch (cause) {
-      if (timedOut) throw new ApiError('timeout', null, null, {}, { cause });
-      if (signal?.aborted) throw new ApiError('aborted', null, null, {}, { cause });
-      throw new ApiError('network', null, null, {}, { cause });
+      let response: Response;
+      try {
+        response = early
+          ? await early.response
+          : await doFetch(url(path), {
+              method,
+              signal: controller.signal,
+              headers: {
+                Accept: 'application/json',
+                ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: body !== undefined ? JSON.stringify(body) : undefined,
+            });
+      } catch (cause) {
+        throw abortError(cause) ?? new ApiError('network', null, null, {}, { cause });
+      }
+
+      const payload = await readJson<unknown>(response);
+      const aborted = abortError(null);
+      if (aborted) throw aborted;
+
+      if (!response.ok) {
+        const errorBody = payload as ApiErrorBodyDto | null;
+        throw new ApiError(
+          kindFromStatus(response.status),
+          response.status,
+          typeof errorBody?.error === 'string' ? errorBody.error : null,
+          errorBody?.fields ?? {},
+        );
+      }
+      if (payload === null) throw new ApiError('unknown', response.status, 'INVALID_JSON');
+      return payload as T;
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener('abort', forwardAbort);
     }
 
-    if (!response.ok) {
-      const errorBody = await readJson<ApiErrorBodyDto>(response);
-      throw new ApiError(
-        kindFromStatus(response.status),
-        response.status,
-        typeof errorBody?.error === 'string' ? errorBody.error : null,
-        errorBody?.fields ?? {},
-      );
+    function abortError(cause: unknown): ApiError | null {
+      if (timedOut) return new ApiError('timeout', null, null, {}, { cause });
+      if (signal?.aborted) return new ApiError('aborted', null, null, {}, { cause });
+      return null;
     }
-    const data = await readJson<T>(response);
-    if (data === null) throw new ApiError('unknown', response.status, 'INVALID_JSON');
-    return data;
   }
 
   return { request, url };
