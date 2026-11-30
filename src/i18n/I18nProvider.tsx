@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { en, type MessageKey, type Messages } from './en';
 import { vi } from './vi';
 
@@ -83,14 +91,21 @@ export function I18nProvider({
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    try {
-      localStorage.setItem(STORAGE_KEY, locale);
-    } catch {
-      // ignore
-    }
   }, [locale]);
 
-  const value = useMemo(() => createI18n(locale, setLocale), [locale]);
+  // Only an explicit choice is remembered. A language that merely came from ?lang= (an SMS link,
+  // or a widget embedded with data-lang) must not overwrite the visitor's saved preference,
+  // which is shared by the page and every widget iframe on this origin.
+  const choose = useCallback((next: Locale) => {
+    setLocale(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // storage blocked: the choice lasts for this page only
+    }
+  }, []);
+
+  const value = useMemo(() => createI18n(locale, choose), [locale, choose]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
