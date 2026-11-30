@@ -165,10 +165,14 @@ export function ReschedulePanel({
                         setPickError(null);
                       }}
                     />
-                    <span>
+                    <span className={styles.optionText}>
                       <span className={styles.optionMain}>{formatted.label}</span>
                       {formatted.relative && (
-                        <span className={styles.optionSub}> · {formatted.relative}</span>
+                        // Second line; the hidden comma keeps the two apart in the radio's name.
+                        <span className={styles.optionSub}>
+                          <span className="visually-hidden">, </span>
+                          {formatted.relative}
+                        </span>
                       )}
                     </span>
                   </label>

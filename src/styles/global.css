@@ -212,10 +212,31 @@ textarea.control {
 .control[aria-invalid='true']:focus {
   box-shadow: 0 0 0 3px var(--danger-ring);
 }
+/* Native selects: the browser's own caret sits flush against the right border and looks
+   different in every browser. Draw one chevron with the same spacing as the language menu. */
+select.control {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+:root[data-theme='dark'] select.control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%239ca3af' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
 /* Forced-colors (Windows high contrast): box-shadow disappears, keep a real outline. */
 @media (forced-colors: active) {
   .control:focus {
     outline: 2px solid CanvasText;
+  }
+  /* Background images are dropped in this mode: give the native caret back. */
+  select.control {
+    appearance: auto;
+    background-image: none;
+    padding-right: var(--space-3);
   }
 }
 
