@@ -49,23 +49,11 @@ export function VerifyDialog({
     };
   }, []);
 
+  // Result callbacks are passed to mutate() rather than useMutation(): TanStack only calls
+  // those while the component is mounted, so cancelling mid-request ignores the answer
+  // (the recipient is not silently verified after saying "Cancel").
   const verify = useMutation({
     mutationFn: (value: string) => api.verify(code, value),
-    onSuccess: (verification) => {
-      verificationStore.set(code, verification);
-      onVerified(verification.token);
-    },
-    onError: (err) => {
-      const kind = isApiError(err) ? err.kind : 'unknown';
-      setError(
-        kind === 'unauthorized'
-          ? 'wrong'
-          : kind === 'network' || kind === 'timeout'
-            ? 'network'
-            : 'server',
-      );
-      inputRef.current?.select();
-    },
   });
 
   function submit(event: FormEvent) {
@@ -77,7 +65,23 @@ export function VerifyDialog({
       return;
     }
     setError(null);
-    verify.mutate(postalCode.trim());
+    verify.mutate(postalCode.trim(), {
+      onSuccess: (verification) => {
+        verificationStore.set(code, verification);
+        onVerified(verification.token);
+      },
+      onError: (err) => {
+        const kind = isApiError(err) ? err.kind : 'unknown';
+        setError(
+          kind === 'unauthorized'
+            ? 'wrong'
+            : kind === 'network' || kind === 'timeout'
+              ? 'network'
+              : 'server',
+        );
+        inputRef.current?.select();
+      },
+    });
   }
 
   return (

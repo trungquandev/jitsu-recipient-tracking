@@ -40,11 +40,13 @@ export function VerificationProvider({ code, children }: { code: string; childre
   const requestToken = useCallback<RequestToken>((action, reason) => {
     // Two clicks, one dialog.
     if (inflight.current) return inflight.current;
-    const promise = new Promise<string | null>((resolve) => {
+    const promise: Promise<string | null> = new Promise((resolve) => {
       setPending({
         action,
         reason,
         resolve: (token) => {
+          // A late answer from a dialog that was already closed must not close a newer one.
+          if (inflight.current !== promise) return;
           inflight.current = null;
           setPending(null);
           resolve(token);

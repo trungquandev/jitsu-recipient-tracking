@@ -26,7 +26,10 @@ export function PreferencesPanel({
   const queryClient = useQueryClient();
   const run = useProtectedAction();
   const privateDetails = usePrivateDetails(tracking.code);
-  const [editing, setEditing] = useState(false);
+  // Snapshot taken when editing starts. The form renders from it, not from the private cache:
+  // that cache is dropped when the token expires or is rejected, and the form (with whatever
+  // the recipient typed) must survive that until they re-verify on submit.
+  const [editingFrom, setEditingFrom] = useState<Preferences | null>(null);
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState<ProtectedOutcome<unknown> | undefined>();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -39,7 +42,7 @@ export function PreferencesPanel({
         queryClient.fetchQuery({ ...privateDetailsQuery(api, tracking.code, token), staleTime: 0 }),
       ),
     onSuccess: (outcome) => {
-      if (outcome.status === 'success') setEditing(true);
+      if (outcome.status === 'success') setEditingFrom(outcome.data.preferences);
       else if (outcome.status !== 'cancelled') setNotice(outcome);
     },
   });
@@ -47,11 +50,11 @@ export function PreferencesPanel({
   const startEditing = () => {
     setSaved(false);
     setNotice(undefined);
-    if (preferences) setEditing(true);
+    if (preferences) setEditingFrom(preferences);
     else unlock.mutate();
   };
   const stopEditing = (wasSaved: boolean) => {
-    setEditing(false);
+    setEditingFrom(null);
     setSaved(wasSaved);
     requestAnimationFrame(() => headingRef.current?.focus());
   };
@@ -78,15 +81,15 @@ export function PreferencesPanel({
           )}
           {preferences && <PreferencesSummary preferences={preferences} />}
         </>
-      ) : editing && preferences ? (
+      ) : editingFrom ? (
         <PreferencesForm
           code={tracking.code}
-          initial={preferences}
+          initial={editingFrom}
           onSaved={() => stopEditing(true)}
           onCancel={() => stopEditing(false)}
           onOutcome={(outcome) => {
             setNotice(outcome);
-            if (outcome.status === 'locked') setEditing(false);
+            if (outcome.status === 'locked') setEditingFrom(null);
           }}
         />
       ) : (
