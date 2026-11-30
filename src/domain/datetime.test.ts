@@ -164,4 +164,10 @@ describe('formatEventTime', () => {
   ])('%s → %s', (instant, expected) => {
     expect(plain(formatEventTime(instant, la))).toBe(expected);
   });
+
+  it('keeps the date first in Vietnamese too, like the relative rows', () => {
+    const vi = ctx('Asia/Ho_Chi_Minh', '2026-11-30T05:00:00Z', 'vi-VN');
+    expect(plain(formatEventTime('2026-11-28T11:03:00Z', vi))).toBe('28 thg 11, 18:03');
+    expect(plain(formatEventTime('2026-11-29T16:03:00Z', vi))).toBe('Hôm qua, 23:03');
+  });
 });

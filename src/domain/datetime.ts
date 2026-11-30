@@ -243,14 +243,15 @@ export function formatEventTime(instant: Instant, ctx: DateContext): string {
   if (offset >= -1 && offset <= 1) return `${formatDayLabel(ms, ctx)}, ${formatTime(ms, ctx)}`;
   const sameYear =
     calendarDateInZone(ms, ctx.timeZone).year === calendarDateInZone(ctx.now, ctx.timeZone).year;
-  return dtf(ctx.locale, {
+  // Date and time formatted apart and joined like "Yesterday, 11:30 PM": one combined format
+  // puts the time first in some locales (vi: "18:03 28 thg 11"), unlike the relative rows.
+  const date = dtf(ctx.locale, {
     timeZone: ctx.timeZone,
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
-    hour: 'numeric',
-    minute: '2-digit',
   }).format(ms);
+  return `${date}, ${formatTime(ms, ctx)}`;
 }
 
 /**
